@@ -1,7 +1,7 @@
 # AEGIS — Adaptive Epistemic-uncertainty-Gated Infrastructure Self-healer
 
 Confidence-aware, blast-radius-weighted reinforcement learning for
-self-healing microservice orchestration.
+self-healing micro-service orchestration.
 
 **Core idea:** most RL orchestrators execute whatever action they decide,
 regardless of how unfamiliar the current situation is. AEGIS adds two
