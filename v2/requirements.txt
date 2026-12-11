@@ -1,0 +1,8 @@
+numpy>=1.26
+networkx>=3.2
+gymnasium>=0.29
+torch>=2.2
+stable-baselines3>=2.3
+scikit-learn>=1.4
+scipy>=1.11
+pytest>=8.0
