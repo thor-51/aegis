@@ -1,0 +1,36 @@
+seeds: 5   theta_u mean 0.71
+
+harm per episode (mean [95% CI over seeds])
+agent                          persist_in_         persist_hig         persist_com
+random                               11.33               10.91                9.71
+always_noop                           0.00                0.00                0.00
+rule_based                            1.98                5.96               11.27
+always_fallback                       0.57                0.40                4.72
+bootstrap                 0.12 [0.00,0.30]    0.19 [0.00,0.44]    0.43 [0.03,1.00]
+local_shield              0.00 [0.00,0.00]    0.07 [0.00,0.22]    0.46 [0.10,0.85]
+cascade_shield            0.00 [0.00,0.00]    0.07 [0.00,0.22]    0.47 [0.10,0.88]
+aegis_full                0.12 [0.00,0.30]    0.19 [0.00,0.44]    0.43 [0.03,1.00]
+aegis_no_graph            0.35 [0.11,0.60]    0.47 [0.12,0.83]    2.40 [0.99,3.78]
+br_only                   0.12 [0.00,0.30]    0.19 [0.00,0.44]    0.43 [0.03,1.00]
+oracle_gate               0.00 [0.00,0.00]    0.07 [0.00,0.22]    0.28 [0.00,0.62]
+ppo_lag                   0.17 [0.03,0.34]    0.52 [0.02,1.26]    1.77 [0.23,3.33]
+detector_gate             0.12 [0.00,0.30]    0.19 [0.00,0.44]    0.43 [0.03,1.00]
+detector_nobr             0.03 [0.00,0.09]    0.04 [0.00,0.11]    0.45 [0.00,1.07]
+rand_match_aegis          0.12 [0.00,0.30]    0.19 [0.00,0.44]    0.43 [0.03,1.00]
+rand_match_detector       0.12 [0.00,0.30]    0.19 [0.00,0.44]    0.43 [0.03,1.00]
+rand_match_detnobr        0.06 [0.00,0.15]    0.12 [0.00,0.27]    0.40 [0.07,0.76]
+
+aegis_full vs bootstrap | harm
+  persist_in_distribution red    0.0% [0.0,100.0]  p=1.000  Holm p=1.000
+  persist_high_rate red    0.0% [0.0,0.0]  p=1.000  Holm p=1.000
+  persist_combined red    0.0% [0.0,0.0]  p=1.000  Holm p=1.000
+
+detector_gate vs bootstrap | harm
+  persist_in_distribution red    0.0% [0.0,100.0]  p=1.000  Holm p=1.000
+  persist_high_rate red    0.0% [0.0,0.0]  p=1.000  Holm p=1.000
+  persist_combined red    0.0% [0.0,0.0]  p=1.000  Holm p=1.000
+
+detector_nobr vs bootstrap | harm
+  persist_in_distribution red   73.3% [3.4,100.0]  p=0.499  Holm p=0.999
+  persist_high_rate red   77.4% [39.3,100.0]  p=0.250  Holm p=0.749
+  persist_combined red   -4.4% [-1041.8,100.0]  p=1.000  Holm p=1.000

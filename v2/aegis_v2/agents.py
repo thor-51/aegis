@@ -87,3 +87,8 @@ class CascadeShield(_Shield):
         if t not in (ActionType.RESTART, ActionType.MIGRATE): return False
         if not self._symptomatic(obs, v): return True
         return any(self._symptomatic(obs, d) for d in self.top.dependencies(v))
+
+
+class NoopAgent:
+    """Does nothing, ever. The honest baseline for any remediation benchmark: an agent must beat this to be useful."""
+    def act(self, obs): return 0

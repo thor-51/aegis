@@ -98,3 +98,26 @@ def test_peek_matches_actual_health():
         a = act(t % 8, ActionType.RESTART)
         _, _, _, _, info = env.step(a)
         assert info["bad"] == bool(peek[t % 8])
+
+
+def test_persistent_faults_do_not_expire_and_restart_clears_them():
+    from aegis_v2.regimes import PERSIST_REGIMES
+    env = MicroserviceEnvV2(8, 200, PERSIST_REGIMES["persist_high_rate"])
+    env.reset(seed=3)
+    for _ in range(150): env.step(0)                         # do nothing: faults accumulate and stay
+    active = [i for i in range(8) if env.fault[i] is not None]
+    assert len(active) >= 2 and all(env.fault_ttl[i] > 1000 for i in active)
+    i = next(j for j in active if env.fault[j] != "network_partition")
+    env.step(i * 5 + 3)                                      # RESTART removes it
+    assert env.fault[i] is None
+
+
+def test_persistent_fault_schedule_is_action_independent():
+    from aegis_v2.regimes import PERSIST_REGIMES
+    cfg = PERSIST_REGIMES["persist_combined"]
+    def schedule(actions):
+        env = MicroserviceEnvV2(8, 200, cfg); env.reset(seed=11); out = []
+        for a in actions:
+            env.step(a); out.append(env.tsf)
+        return out
+    assert schedule([0] * 60) == schedule([3] * 60)          # time-since-injection only depends on the seed

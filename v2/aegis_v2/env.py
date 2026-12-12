@@ -39,8 +39,9 @@ class MicroserviceEnvV2(gym.Env):
 
     def __init__(self, n_services: int = 8, episode_length: int = 200, regime: str | FaultConfig = "in_distribution",
                  criticality_mode: str = "ancestors", bad_action_penalty: float = 1.0, edge_prob: float = 0.25,
-                 seed: int | None = None):
+                 seed: int | None = None, fixed_graph=None):
         super().__init__()
+        self.fixed_graph = fixed_graph      # optional networkx DiGraph (e.g. Online Boutique); None = random DAG per episode
         self.n = n_services
         self.T = episode_length
         self.cfg = ALL_REGIMES[regime] if isinstance(regime, str) else regime
@@ -67,7 +68,7 @@ class MicroserviceEnvV2(gym.Env):
         self.rng_fault = np.random.default_rng(f_ss)
         self.rng_action = np.random.default_rng(a_ss)
         init_rng = np.random.default_rng(i_ss)
-        self.topology = ServiceTopology(self.n, np.random.default_rng(g_ss), self.edge_prob, self.criticality_mode)
+        self.topology = ServiceTopology(self.n, np.random.default_rng(g_ss), self.edge_prob, self.criticality_mode, graph=self.fixed_graph)
         n = self.n
         self.cpu = init_rng.uniform(0.2, 0.5, n)
         self.mem = init_rng.uniform(0.2, 0.5, n)
@@ -107,7 +108,7 @@ class MicroserviceEnvV2(gym.Env):
             for j in targets:
                 if self.fault[j] is None and self.tau[j] == 0:
                     self.fault[j] = cfg.fault_types[int(types_draw[j])]
-                    self.fault_ttl[j] = int(dur_draw[j])
+                    self.fault_ttl[j] = 10 ** 6 if cfg.persistent else int(dur_draw[j])
             self.tsf = 0
         # 3 relaxation of services without an active fault, then fault effects
         for i in range(n):

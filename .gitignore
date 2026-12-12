@@ -11,3 +11,9 @@ results/plots/
 models/*
 !models/.gitkeep
 venv/
+models/
+models_p/
+.venv/
+venv/
+__pycache__/
+*.pyc

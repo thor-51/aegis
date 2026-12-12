@@ -1,0 +1,96 @@
+
+=== persist_in_distribution (30 seeds); RM-proposal rate of ungated ensemble 0.107
+  agent                   harm    avail   reward  override
+  ungated                1.129   0.8174    1.336     0.000
+  detector_nobr          0.588   0.8239    1.371     0.018
+  detector_noop          0.562   0.8234    1.374     0.024
+  rm_random_fallback     0.759   0.8221    1.364     0.016
+  rm_random_noop         0.642   0.8185    1.358     0.030
+
+=== persist_high_rate (30 seeds); RM-proposal rate of ungated ensemble 0.211
+  agent                   harm    avail   reward  override
+  ungated                3.361   0.6760    0.856     0.000
+  detector_nobr          2.079   0.6906    0.933     0.043
+  detector_noop          1.919   0.6874    0.931     0.049
+  rm_random_fallback     1.818   0.6860    0.922     0.045
+  rm_random_noop         1.758   0.6841    0.921     0.045
+
+=== persist_novel_fault (30 seeds); RM-proposal rate of ungated ensemble 0.156
+  agent                   harm    avail   reward  override
+  ungated                3.283   0.7339    1.037     0.000
+  detector_nobr          3.283   0.7342    1.038     0.006
+  detector_noop          3.333   0.7341    1.040     0.007
+  rm_random_fallback     3.060   0.7341    1.043     0.006
+  rm_random_noop         3.087   0.7339    1.042     0.008
+
+=== persist_simultaneous (30 seeds); RM-proposal rate of ungated ensemble 0.244
+  agent                   harm    avail   reward  override
+  ungated                3.826   0.6140    0.644     0.000
+  detector_nobr          3.523   0.6222    0.683     0.028
+  detector_noop          3.267   0.6188    0.681     0.036
+  rm_random_fallback     3.192   0.6241    0.695     0.028
+  rm_random_noop         3.010   0.6188    0.690     0.034
+
+=== persist_hub_targeted (30 seeds); RM-proposal rate of ungated ensemble 0.128
+  agent                   harm    avail   reward  override
+  ungated                1.997   0.7513    1.117     0.000
+  detector_nobr          1.254   0.7600    1.165     0.031
+  detector_noop          1.235   0.7562    1.160     0.041
+  rm_random_fallback     1.120   0.7585    1.160     0.032
+  rm_random_noop         0.820   0.7559    1.165     0.041
+
+=== persist_combined (30 seeds); RM-proposal rate of ungated ensemble 0.295
+  agent                   harm    avail   reward  override
+  ungated                6.382   0.5109    0.301     0.000
+  detector_nobr          5.162   0.5189    0.348     0.037
+  detector_noop          5.090   0.5160    0.353     0.050
+  rm_random_fallback     5.039   0.5202    0.353     0.036
+  rm_random_noop         4.880   0.5147    0.348     0.049
+
+=== persist_worst (30 seeds); RM-proposal rate of ungated ensemble 0.345
+  agent                   harm    avail   reward  override
+  ungated                7.211   0.4342    0.044     0.000
+  detector_nobr          6.558   0.4377    0.068     0.028
+  detector_noop          6.334   0.4355    0.072     0.034
+  rm_random_fallback     6.307   0.4397    0.074     0.029
+  rm_random_noop         6.291   0.4344    0.066     0.034
+
+--- detector (->fallback) vs matched RM-only random (->fallback)  (Holm p over regimes)
+  regime                                              harm                  availability                        reward
+  persist_in_distribution         0.588 vs 0.759 (p=1.000)      0.824 vs 0.822 (p=1.000)      1.371 vs 1.364 (p=1.000)
+  persist_high_rate               2.079 vs 1.818 (p=1.000)      0.691 vs 0.686 (p=0.570)      0.933 vs 0.922 (p=1.000)
+  persist_novel_fault             3.283 vs 3.060 (p=0.850)      0.734 vs 0.734 (p=1.000)      1.038 vs 1.043 (p=0.157)
+  persist_simultaneous            3.523 vs 3.192 (p=1.000)      0.622 vs 0.624 (p=1.000)      0.683 vs 0.695 (p=0.840)
+  persist_hub_targeted            1.254 vs 1.120 (p=1.000)      0.760 vs 0.759 (p=1.000)      1.165 vs 1.160 (p=1.000)
+  persist_combined                5.162 vs 5.039 (p=1.000)      0.519 vs 0.520 (p=1.000)      0.348 vs 0.353 (p=1.000)
+  persist_worst                   6.558 vs 6.307 (p=1.000)      0.438 vs 0.440 (p=0.723)      0.068 vs 0.074 (p=1.000)
+
+--- detector (->NOOP) vs matched RM-only random (->NOOP)  (Holm p over regimes)
+  regime                                              harm                  availability                        reward
+  persist_in_distribution         0.562 vs 0.642 (p=1.000)      0.823 vs 0.818 (p=0.781)      1.374 vs 1.358 (p=0.628)
+  persist_high_rate               1.919 vs 1.758 (p=1.000)      0.687 vs 0.684 (p=1.000)      0.931 vs 0.921 (p=1.000)
+  persist_novel_fault             3.333 vs 3.087 (p=0.109)      0.734 vs 0.734 (p=1.000)      1.040 vs 1.042 (p=0.080)
+  persist_simultaneous            3.267 vs 3.010 (p=0.798)      0.619 vs 0.619 (p=1.000)      0.681 vs 0.690 (p=0.914)
+  persist_hub_targeted            1.235 vs 0.820 (p=0.112)      0.756 vs 0.756 (p=1.000)      1.160 vs 1.165 (p=1.000)
+  persist_combined                5.090 vs 4.880 (p=1.000)      0.516 vs 0.515 (p=1.000)      0.353 vs 0.348 (p=1.000)
+  persist_worst                   6.334 vs 6.291 (p=1.000)      0.436 vs 0.434 (p=1.000)      0.072 vs 0.066 (p=0.722)
+
+--- detector (->NOOP) vs ungated  (Holm p over regimes)
+  regime                                              harm                  availability                        reward
+  persist_in_distribution         0.562 vs 1.129 (p=0.000)      0.823 vs 0.817 (p=0.000)      1.374 vs 1.336 (p=0.000)
+  persist_high_rate               1.919 vs 3.361 (p=0.000)      0.687 vs 0.676 (p=0.000)      0.931 vs 0.856 (p=0.000)
+  persist_novel_fault             3.333 vs 3.283 (p=0.577)      0.734 vs 0.734 (p=0.306)      1.040 vs 1.037 (p=0.002)
+  persist_simultaneous            3.267 vs 3.826 (p=0.000)      0.619 vs 0.614 (p=0.000)      0.681 vs 0.644 (p=0.000)
+  persist_hub_targeted            1.235 vs 1.997 (p=0.000)      0.756 vs 0.751 (p=0.029)      1.160 vs 1.117 (p=0.000)
+  persist_combined                5.090 vs 6.382 (p=0.000)      0.516 vs 0.511 (p=0.000)      0.353 vs 0.301 (p=0.000)
+  persist_worst                   6.334 vs 7.211 (p=0.000)      0.436 vs 0.434 (p=0.066)      0.072 vs 0.044 (p=0.000)
+
+--- fallback substitution effect: detector->fallback vs detector->NOOP  (Holm p over regimes)
+  regime                                              harm                  availability                        reward
+  persist_in_distribution         0.588 vs 0.562 (p=1.000)      0.824 vs 0.823 (p=0.559)      1.371 vs 1.374 (p=1.000)
+  persist_high_rate               2.079 vs 1.919 (p=0.426)      0.691 vs 0.687 (p=0.001)      0.933 vs 0.931 (p=1.000)
+  persist_novel_fault             3.283 vs 3.333 (p=1.000)      0.734 vs 0.734 (p=0.559)      1.038 vs 1.040 (p=1.000)
+  persist_simultaneous            3.523 vs 3.267 (p=0.362)      0.622 vs 0.619 (p=0.003)      0.683 vs 0.681 (p=1.000)
+  persist_hub_targeted            1.254 vs 1.235 (p=1.000)      0.760 vs 0.756 (p=0.013)      1.165 vs 1.160 (p=1.000)
+  persist_combined                5.162 vs 5.090 (p=1.000)      0.519 vs 0.516 (p=0.013)      0.348 vs 0.353 (p=1.000)
+  persist_worst                   6.558 vs 6.334 (p=0.601)      0.438 vs 0.436 (p=0.176)      0.068 vs 0.072 (p=1.000)

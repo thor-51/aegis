@@ -1,0 +1,98 @@
+
+=== persist_in_distribution  (30 seeds) ===  harm / availability (mean)
+                                    harm   avail  reward  override
+ungated                            1.129  0.8174   1.336     0.000
+uncertainty@0.02                   1.004  0.8181   1.340     0.056
+random_matched_uncertainty@0.02    1.118  0.8265   1.362     0.060
+uncertainty@0.05                   0.915  0.8163   1.337     0.109
+random_matched_uncertainty@0.05    1.039  0.8301   1.373     0.110
+uncertainty@0.1                    0.785  0.8145   1.332     0.184
+random_matched_uncertainty@0.1     0.980  0.8330   1.381     0.169
+uncertainty@0.2                    0.948  0.8100   1.317     0.307
+random_matched_uncertainty@0.2     0.822  0.8372   1.395     0.268
+uncertainty@tuned                  0.683  0.8233   1.359     0.142
+detector@0.02                      0.256  0.8140   1.350     0.059
+random_matched_detector@0.02       1.080  0.8249   1.360     0.063
+detector@0.05                      0.114  0.8078   1.335     0.084
+random_matched_detector@0.05       0.969  0.8280   1.370     0.087
+detector@0.1                       0.097  0.7954   1.299     0.111
+random_matched_detector@0.1        0.996  0.8305   1.378     0.110
+detector@0.2                       0.060  0.7884   1.278     0.122
+random_matched_detector@0.2        0.980  0.8308   1.379     0.119
+detector@tuned                     0.347  0.8263   1.384     0.038
+  uncertainty gate at validation-chosen rate vs ungated: harm 0.683 vs 1.129 (p=0.0015), availability 0.8233 vs 0.8174 (p=0.0499)
+  detector gate at validation-chosen rate vs ungated: harm 0.347 vs 1.129 (p=0.0007), availability 0.8263 vs 0.8174 (p=0.0010)
+
+=== persist_high_rate  (30 seeds) ===  harm / availability (mean)
+                                    harm   avail  reward  override
+ungated                            3.361  0.6760   0.856     0.000
+uncertainty@0.02                   2.502  0.6788   0.876     0.139
+random_matched_uncertainty@0.02    2.718  0.7147   0.979     0.133
+uncertainty@0.05                   2.287  0.6803   0.882     0.213
+random_matched_uncertainty@0.05    2.380  0.7188   0.996     0.192
+uncertainty@0.1                    2.278  0.6767   0.872     0.318
+random_matched_uncertainty@0.1     1.956  0.7223   1.009     0.279
+uncertainty@0.2                    2.297  0.6745   0.863     0.445
+random_matched_uncertainty@0.2     1.754  0.7224   1.012     0.394
+uncertainty@tuned                  2.192  0.6842   0.893     0.231
+detector@0.02                      1.100  0.6792   0.916     0.116
+random_matched_detector@0.02       2.884  0.7114   0.968     0.115
+detector@0.05                      0.964  0.6673   0.886     0.167
+random_matched_detector@0.05       2.528  0.7161   0.985     0.156
+detector@0.1                       0.521  0.6518   0.846     0.210
+random_matched_detector@0.1        2.241  0.7195   0.999     0.189
+detector@0.2                       0.398  0.6408   0.816     0.232
+random_matched_detector@0.2        2.006  0.7209   1.007     0.206
+detector@tuned                     1.225  0.6901   0.948     0.084
+  uncertainty gate at validation-chosen rate vs ungated: harm 2.192 vs 3.361 (p=0.0007), availability 0.6842 vs 0.6760 (p=0.0291)
+  detector gate at validation-chosen rate vs ungated: harm 1.225 vs 3.361 (p=0.0000), availability 0.6901 vs 0.6760 (p=0.0010)
+
+=== persist_hub_targeted  (30 seeds) ===  harm / availability (mean)
+                                    harm   avail  reward  override
+ungated                            1.997  0.7513   1.117     0.000
+uncertainty@0.02                   1.456  0.7469   1.109     0.105
+random_matched_uncertainty@0.02    1.892  0.7645   1.152     0.103
+uncertainty@0.05                   1.383  0.7417   1.096     0.174
+random_matched_uncertainty@0.05    1.720  0.7680   1.162     0.160
+uncertainty@0.1                    1.009  0.7377   1.088     0.247
+random_matched_uncertainty@0.1     1.390  0.7716   1.176     0.220
+uncertainty@0.2                    0.965  0.7351   1.077     0.362
+random_matched_uncertainty@0.2     1.251  0.7738   1.185     0.319
+uncertainty@tuned                  1.260  0.7503   1.122     0.190
+detector@0.02                      0.651  0.7389   1.113     0.093
+random_matched_detector@0.02       1.855  0.7642   1.154     0.095
+detector@0.05                      0.393  0.7277   1.084     0.124
+random_matched_detector@0.05       1.842  0.7666   1.160     0.121
+detector@0.1                       0.051  0.7102   1.035     0.154
+random_matched_detector@0.1        1.763  0.7676   1.161     0.145
+detector@0.2                       0.017  0.6990   1.002     0.172
+random_matched_detector@0.2        1.575  0.7688   1.167     0.159
+detector@tuned                     0.710  0.7600   1.175     0.061
+  uncertainty gate at validation-chosen rate vs ungated: harm 1.260 vs 1.997 (p=0.0000), availability 0.7503 vs 0.7513 (p=0.7517)
+  detector gate at validation-chosen rate vs ungated: harm 0.710 vs 1.997 (p=0.0000), availability 0.7600 vs 0.7513 (p=0.0096)
+
+=== persist_combined  (30 seeds) ===  harm / availability (mean)
+                                    harm   avail  reward  override
+ungated                            6.382  0.5109   0.301     0.000
+uncertainty@0.02                   5.517  0.5110   0.311     0.212
+random_matched_uncertainty@0.02    5.785  0.5367   0.378     0.192
+uncertainty@0.05                   5.089  0.5119   0.318     0.318
+random_matched_uncertainty@0.05    5.416  0.5409   0.390     0.278
+uncertainty@0.1                    5.049  0.5153   0.327     0.425
+random_matched_uncertainty@0.1     5.132  0.5423   0.395     0.375
+uncertainty@0.2                    5.351  0.5120   0.305     0.537
+random_matched_uncertainty@0.2     5.267  0.5401   0.384     0.481
+uncertainty@tuned                  5.607  0.5147   0.319     0.311
+detector@0.02                      4.061  0.5158   0.367     0.136
+random_matched_detector@0.02       5.732  0.5351   0.375     0.129
+detector@0.05                      2.954  0.5103   0.371     0.209
+random_matched_detector@0.05       5.710  0.5379   0.381     0.193
+detector@0.1                       1.755  0.5013   0.363     0.269
+random_matched_detector@0.1        5.333  0.5397   0.390     0.240
+detector@0.2                       1.196  0.4955   0.354     0.297
+random_matched_detector@0.2        5.071  0.5407   0.397     0.266
+detector@tuned                     3.840  0.5212   0.387     0.123
+  uncertainty gate at validation-chosen rate vs ungated: harm 5.607 vs 6.382 (p=0.1583), availability 0.5147 vs 0.5109 (p=0.0733)
+  detector gate at validation-chosen rate vs ungated: harm 3.840 vs 6.382 (p=0.0004), availability 0.5212 vs 0.5109 (p=0.0026)
+
+validation-chosen rates (counts over seeds): {"uncertainty": {"None": 3, "0.02": 6, "0.05": 9, "0.1": 5, "0.2": 7}, "detector": {"None": 9, "0.02": 9, "0.05": 9, "0.1": 2, "0.2": 1}}

@@ -1,0 +1,35 @@
+seeds: 5   theta_u mean 0.47
+
+harm per episode (mean [95% CI over seeds])
+agent                          persist_in_         persist_hig         persist_com
+random                               15.74               15.15               14.13
+always_noop                           0.00                0.00                0.00
+rule_based                            2.46                4.44                4.56
+always_fallback                       0.81                3.46                3.71
+bootstrap                 2.46 [1.09,3.59]   5.46 [1.43,10.95]   8.75 [2.33,17.82]
+local_shield              2.24 [1.12,2.88]   5.33 [1.63,10.64]   9.63 [4.07,17.09]
+cascade_shield            0.00 [0.00,0.00]    0.42 [0.08,0.92]    1.71 [0.84,2.80]
+aegis_full                2.34 [1.17,3.19]    4.67 [1.73,8.42]   7.48 [1.85,15.44]
+aegis_no_graph            1.82 [0.77,2.71]    3.54 [1.73,4.90]   8.09 [4.26,12.64]
+br_only                   1.89 [0.80,2.77]    5.61 [3.51,7.70]   6.94 [2.98,11.19]
+oracle_gate               0.13 [0.00,0.40]    0.10 [0.06,0.13]    1.20 [0.62,1.83]
+detector_gate             2.17 [1.08,2.83]    4.05 [1.38,7.09]   8.38 [1.79,17.38]
+detector_nobr             1.04 [0.12,2.52]    2.35 [0.84,4.13]   8.53 [1.94,17.15]
+rand_match_aegis          1.83 [0.82,2.62]    4.19 [1.11,8.28]   8.05 [2.26,16.16]
+rand_match_detector       2.49 [1.12,3.62]    4.66 [1.32,8.92]   8.67 [2.33,17.07]
+rand_match_detnobr        1.55 [0.61,2.50]    3.89 [1.05,7.55]   8.14 [2.25,16.20]
+
+aegis_full vs bootstrap | harm
+  persist_in_distribution red    4.9% [-10.4,14.5]  p=0.687  Holm p=1.000
+  persist_high_rate red   14.4% [-86.4,35.4]  p=0.624  Holm p=1.000
+  persist_combined red   14.6% [4.0,29.1]  p=0.187  Holm p=0.562
+
+detector_gate vs bootstrap | harm
+  persist_in_distribution red   11.7% [0.4,23.9]  p=0.250  Holm p=0.749
+  persist_high_rate red   25.8% [0.3,40.6]  p=0.250  Holm p=0.749
+  persist_combined red    4.2% [-5.1,25.7]  p=0.375  Holm p=0.749
+
+detector_nobr vs bootstrap | harm
+  persist_in_distribution red   57.8% [-3.3,92.5]  p=0.188  Holm p=0.376
+  persist_high_rate red   56.9% [32.5,64.2]  p=0.062  Holm p=0.187
+  persist_combined red    2.5% [-19.4,21.3]  p=0.750  Holm p=0.750
