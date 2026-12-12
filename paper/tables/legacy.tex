@@ -1,0 +1,31 @@
+\begin{table}[t]\centering
+\caption{Self-expiring faults (legacy suite, 30 seeds): a do-nothing agent matches or beats every learned agent.}\label{tab:legacy}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Agent & In-dist. & High rate & Long & Novel & Simult. & Hub & Worst \\
+\midrule
+\multicolumn{8}{l}{\emph{Availability}} \\
+\quad Do-nothing & 0.921 & 0.735 & 0.805 & 0.837 & 0.645 & 0.878 & 0.349 \\
+\quad DQN & 0.892 & 0.699 & 0.787 & 0.808 & 0.614 & 0.847 & 0.347 \\
+\quad PPO & 0.919 & 0.723 & 0.803 & 0.802 & 0.630 & 0.873 & 0.324 \\
+\quad PPO-Lagrangian & 0.921 & 0.735 & 0.805 & 0.832 & 0.643 & 0.878 & 0.332 \\
+\quad Ensemble (ungated) & 0.914 & 0.720 & 0.813 & 0.829 & 0.643 & 0.870 & 0.350 \\
+\quad Uncertainty gate & 0.913 & 0.722 & 0.812 & 0.830 & 0.645 & 0.871 & 0.351 \\
+\quad Detector gate (no BR) & 0.915 & 0.724 & 0.814 & 0.831 & 0.645 & 0.871 & 0.351 \\
+\quad Oracle gate$^{\ddagger}$ & 0.917 & 0.728 & 0.815 & 0.835 & 0.649 & 0.872 & 0.351 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Reward per step}} \\
+\quad Do-nothing & 1.702 & 1.146 & 1.356 & 1.451 & 0.876 & 1.574 & -0.014 \\
+\quad DQN & 1.566 & 0.952 & 1.231 & 1.288 & 0.686 & 1.428 & -0.253 \\
+\quad PPO & 1.689 & 1.090 & 1.329 & 1.310 & 0.788 & 1.549 & -0.296 \\
+\quad PPO-Lagrangian & 1.694 & 1.133 & 1.346 & 1.416 & 0.853 & 1.566 & -0.271 \\
+\quad Ensemble (ungated) & 1.655 & 1.051 & 1.339 & 1.387 & 0.811 & 1.520 & -0.147 \\
+\quad Uncertainty gate & 1.650 & 1.049 & 1.332 & 1.384 & 0.809 & 1.520 & -0.151 \\
+\quad Detector gate (no BR) & 1.658 & 1.065 & 1.344 & 1.392 & 0.820 & 1.524 & -0.144 \\
+\quad Oracle gate$^{\ddagger}$ & 1.665 & 1.085 & 1.356 & 1.408 & 0.845 & 1.530 & -0.072 \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\end{table}

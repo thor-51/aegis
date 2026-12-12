@@ -1,0 +1,20 @@
+\begin{table}[t]\centering
+\caption{Gates whose override rate is chosen on validation seeds (30 seeds; ungated $\to$ gated). Each gate fires on the top-scoring fraction of steps, chosen from $\{0, 2, 5, 10, 20\}\%$ by validation reward.}\label{tab:tuned}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Regime & Score & \multicolumn{2}{c}{Harm} & \multicolumn{2}{c}{Availability} & \multicolumn{2}{c}{Reward} \\
+\midrule
+In-dist. & Uncertainty score & 1.13 & 0.68 & 0.817 & 0.823 & 1.336 & 1.359 \\
+In-dist. & Detector score & 1.13 & 0.35 & 0.817 & 0.826 & 1.336 & 1.384 \\
+High rate & Uncertainty score & 3.36 & 2.19 & 0.676 & 0.684 & 0.856 & 0.893 \\
+High rate & Detector score & 3.36 & 1.23 & 0.676 & 0.690 & 0.856 & 0.948 \\
+Hub & Uncertainty score & 2.00 & 1.26 & 0.751 & 0.750 & 1.117 & 1.122 \\
+Hub & Detector score & 2.00 & 0.71 & 0.751 & 0.760 & 1.117 & 1.175 \\
+Combined & Uncertainty score & 6.38 & 5.61 & 0.511 & 0.515 & 0.301 & 0.319 \\
+Combined & Detector score & 6.38 & 3.84 & 0.511 & 0.521 & 0.301 & 0.387 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Chosen rate counts over seeds (none/2/5/10/20\%): uncertainty 3/6/9/5/7; detector 9/9/9/2/1.}
+\end{table}

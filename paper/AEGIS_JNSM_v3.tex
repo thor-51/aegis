@@ -1,0 +1,232 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx,xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.5em}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\usepackage{microtype}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\BR}{\mathrm{BR}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{\textbf{Do Runtime Gates Make Reinforcement-Learning Remediation Safer?\\ Negative Results for Uncertainty Triggers, and Why a Do-Nothing Baseline and a Matched Control Matter}}
+\author{Josithaa Joseph, Aryan Vatsal\thanks{Corresponding author: aryan.vatsal2023@vitstudent.ac.in}, and Sayan Sikder\thanks{Corresponding author: sayan.sikder@vit.ac.in}\\[2pt]
+{\small School of Computer Science and Engineering, Vellore Institute of Technology, Vellore, Tamil Nadu, India}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent Reinforcement-learning (RL) controllers for microservice self-healing can cause outages themselves when they restart or migrate a healthy service, and the damage grows with the number of services that depend on it (its blast radius). A runtime gate that overrides risky actions is only as good as its trigger. We evaluate two triggers, the disagreement of a bootstrapped Q-ensemble and a supervised bad-action detector, in a graph-cascading simulator, using 30 training seeds per condition, seed-level bootstrap intervals and Holm-corrected paired tests. Because the harm we measure is a proxy defined by the authors, we report availability and reward next to it, and we add two controls that safety claims for gates rarely include: a do-nothing agent, and random gates restricted to the action class the gate can override. Four findings follow. (1) With self-expiring faults, the do-nothing agent has a higher mean reward than every learned agent, gated variant and privileged reference in all seven regimes, so the benchmark rewards inaction. (2) When faults persist until remediated, the ensemble beats do-nothing on availability in six of seven regimes (by 0.023--0.061) but on reward in only three. (3) The ensemble's uncertainty score does not predict bad actions (AUROC 0.43--0.57, all 95\% intervals contain 0.5), and the uncertainty gate lowers reward relative to the ungated ensemble in every regime (Holm $p\le0.04$). (4) A supervised detector gate lowers harm by 19--48\% in four regimes, but a random gate that fires only on restart and migrate proposals at the same rate performs the same on harm, availability and reward (no significant difference in any regime; smallest Holm $p=0.08$), because 52--82\% of the ensemble's restart and migrate proposals are bad. The gain from gating is therefore explained by the weak underlying policy, not by the detector's discrimination. Live-cluster validation was not performed. Code and results are public.\\[3pt]
+\textbf{Keywords:} reinforcement learning, microservices, self-healing, runtime safety, shielding, uncertainty estimation, negative results
+\end{abstract}
+
+\section{Introduction}
+Container orchestrators already restart, reschedule and scale services using fixed rules \cite{r1,r2,r3}, and RL has been proposed to replace those rules with policies that adapt to workload and failure patterns \cite{r4,r5,r6,r7,r8}. Remediation is itself a source of outages: restarting or migrating a service that is not at fault removes capacity, and doing so to a service that many others call disturbs all of its callers. A policy trained under one failure distribution may take such actions when conditions change \cite{r9}.
+
+A natural remedy is a runtime gate between the policy and the cluster that substitutes a conservative action when the proposed one looks risky. Whether a gate helps depends on its trigger, and on what it is compared with. We study both in a simulator in which a bad restart causes physical downtime that cascades to callers in proportion to the target's blast radius (BR), the fraction of services that transitively depend on it. The triggers are (i) the disagreement of a bootstrapped Q-ensemble \cite{r10}, the design of the original AEGIS gate, and (ii) a supervised classifier of bad actions trained on labelled outcomes.
+
+Our main message is methodological and, for the original design, negative. A gate can look effective against an ungated policy while adding nothing over a trivial control. We therefore report every gate against three references that safety claims often omit: an agent that does nothing, a random gate that overrides only the action class the gate can override (restart and migrate), and a privileged oracle. Single-seed results are unreliable in deep RL \cite{r11,r12,r13}, so every comparison uses 30 independently trained seeds.
+
+\paragraph{Scope of the evidence.} All results come from a simulator and a harm metric written by the authors; harm is a proxy for lost service time, not a measured outage. We report availability, outage share and reward as co-primary outcomes, state where a baseline or label shares the harm definition, and did not run a live-cluster experiment (Section~\ref{sec:threats}).
+
+\subsection{Contributions}
+\begin{enumerate}
+\item \textbf{A do-nothing baseline changes the conclusion.} With faults that expire on their own, no learned agent exceeds do-nothing on reward in any regime (Section~\ref{sec:legacy}). We then build a persistent-fault suite in which acting has measurable value, and show that learned agents beat do-nothing on availability but not consistently on reward (Section~\ref{sec:main}).
+\item \textbf{A negative result on the uncertainty trigger.} Ensemble disagreement is close to chance at predicting bad actions and at detecting shifted regimes (OOD AUROC 0.50--0.71), and the uncertainty gate is worse than the ungated ensemble on reward (Sections~\ref{sec:informative}--\ref{sec:gate}).
+\item \textbf{A matched control that removes the apparent benefit of a supervised detector.} The detector gate lowers harm by up to 48\% against the ungated ensemble, yet is statistically indistinguishable from a random gate that overrides the same share of restart and migrate proposals (Section~\ref{sec:control}).
+\item \textbf{A benchmark and protocol} with disjoint calibration, validation and test environments, seed-level statistics, matched-rate comparisons and sensitivity analyses over ensemble design, graph size, criticality definition and two benchmark call graphs (Sections~\ref{sec:bench} and~\ref{sec:sens}).
+\end{enumerate}
+
+\subsection{Research questions}
+\textbf{RQ1} Does a do-nothing agent match learned remediation? \textbf{RQ2} Is the ensemble score informative about shifted regimes and bad actions? \textbf{RQ3} Does a gate on that score reduce harm, availability loss or reward loss relative to the ungated ensemble? \textbf{RQ4} Does a supervised detector make a better trigger, and does it beat a random gate restricted to restart and migrate proposals? \textbf{RQ5} How sensitive are the conclusions to tuning of the gate rate, the constrained-RL baseline and the simulator design?
+
+\section{Related work}
+\paragraph{Safe RL and shielding.} Constrained MDPs \cite{r17} underlie most safe-RL methods, from Lagrangian and trust-region approaches \cite{r18,r19,r20,r21} to risk-sensitive objectives \cite{r22}, safe exploration \cite{r23}, learned recovery policies \cite{r24,r25} and benchmarks \cite{r26}; surveys \cite{r27,r28,r52} cover the field. Shielding \cite{r29,r30} monitors each proposed action against a specification and substitutes a safe one; it has been extended to partial observability \cite{r54}, which matches our setting because the policy sees telemetry only. A shield needs a specification of unsafe actions. A learned trigger, as studied here, replaces that specification with an estimate, and the estimate has to be tested against controls that use the same override budget.
+
+\paragraph{Uncertainty in deep RL.} Bootstrapped DQN trains several Q-heads on masked data \cite{r10}; randomised priors \cite{r31}, deep ensembles \cite{r32} and dropout \cite{r33} are alternatives, ensemble diversity matters in offline RL \cite{r34,r35}, and uncertainty has been used for collision avoidance \cite{r36,r37}, risk estimation \cite{r38}, pessimism \cite{r39} and reviewed in \cite{r55}. How well disagreement ranks errors under shift is an empirical question \cite{r40,r41}; our RQ2 tests it in this setting and finds the signal weak.
+
+\paragraph{Microservice management.} RL has been applied to autoscaling and resource management \cite{r4,r5,r6,r7,r8,r42}. Related work on performance debugging and root-cause analysis \cite{r43,r44,r45,r46,r47,r53,r56} and chaos engineering \cite{r48} supplies the failure models and labelling practice that a detector-based gate would rely on in a real cluster. Our simulator models none of these systems in detail; it isolates one mechanism, the cascading cost of a bad restart.
+
+\section{Benchmark, agents and gates}\label{sec:bench}
+\subsection{Simulator}
+Each episode lasts 200 steps with $N=8$ services (other sizes in Section~\ref{sec:sens}). A random directed acyclic call graph is drawn per episode with edge probability 0.25; edge $(A,B)$ means that $A$ calls $B$. The blast radius of service $v$ is $\BR(v)=|\mathrm{anc}(v)|/(N-1)$, the fraction of other services that transitively call it. Each service has five normalised telemetry features (including CPU, latency and error rate) and the agent also sees a time feature; it never sees the call graph or fault labels. A step applies workload drift, fault injection and fault effects, the downtime of restarted services, the agent's action, the cascade to callers, and the reward. The action set per service is NOOP, SCALE\_UP, SCALE\_DOWN, RESTART and MIGRATE. A restart sets the target to latency 2000\,ms and error rate 1 for two or three steps and clears its fault (except a network partition, which only MIGRATE clears); callers of a degraded service receive extra latency and error each step, and a bad restart additionally degrades callers by $100{+}700\,\BR$ ms and $0.1{+}0.6\,\BR$ error rate. A service violates its SLA when its latency exceeds 200\,ms or its error rate exceeds 0.2. The fault schedule and graph depend only on the episode seed, never on the agent's actions, so all agents face identical episodes.
+
+\textbf{Faults.} Fault types are CPU spike, latency spike (+300\,ms per step), crash loop and memory leak; a network partition is the ``novel'' type used only in the novel-fault, combined and worst-case regimes. Training uses only the first four.
+
+\subsection{Two fault suites}\label{sec:suites}
+\textbf{Legacy suite (self-expiring faults).} A fault lasts for a duration drawn from a regime-specific range (5--20 steps in distribution) and then clears. Seven regimes vary fault rate, duration, hub targeting, simultaneity and fault type; the ``worst-case'' regime combines all of them. A four-rung stress ladder (cm1--cm4) lies between in-distribution and worst case.
+
+\textbf{Persistent suite.} A fault never expires; only RESTART (or MIGRATE, for partitions) removes it. We introduced this suite after observing that do-nothing wins on the legacy suite (Section~\ref{sec:legacy}); its parameters were fixed by checking that a privileged remediator (restart or migrate every faulty service, highest blast radius first) reaches availability 0.94 against 0.75 for do-nothing in-distribution, and by a single-seed pilot that showed 150k training steps were too few (Section~\ref{sec:threats}). Seven regimes are used (Table~\ref{tab:regimes}). ``Novel'' means that the fault type was never seen in training.
+
+\begin{table}[t]\centering\caption{Persistent-suite regimes. Fault rate is the per-step probability that a fault is injected; hub bias is the probability that the target is drawn in proportion to blast radius; simultaneity is the probability parameter that controls extra simultaneous faults at an injection (see the released code for the exact rule).}\label{tab:regimes}\footnotesize
+\begin{tabular}{lcccc}\toprule Regime & Fault rate & Hub bias & Simultaneity & Fault types\\\midrule
+In-distribution (training) & 0.02 & 0 & 0 & 4 base\\ High rate & 0.04 & 0 & 0 & 4 base\\ Novel fault & 0.02 & 0 & 0 & partition only\\ Simultaneous & 0.02 & 0 & 0.30 & 4 base\\
+Hub-targeted & 0.02 & 0.8 & 0 & 4 base\\ Combined & 0.03 & 0.4 & 0.15 & 5\\ Worst & 0.05 & 0.6 & 0.25 & 5\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Bad actions, harm and co-primary outcomes}\label{sec:coprimary}
+A RESTART or MIGRATE is \emph{bad} when its target has no active fault and either shows normal symptoms or its symptoms are explained by a faulty dependency. Blast-weighted \emph{harm} is the sum over bad actions of $\BR$ of the target; it is the authors' proxy for avoidable disruption. The reward is $2\,\mathrm{avail}-s/N-0.3\,\overline{\mathrm{rep}}/10-\mathrm{churn}-0.5\,\lambda(1+\BR)\,\mathbb 1[\mathrm{bad}]$, where $s$ is the number of services violating their SLA, so the reward itself contains a harm penalty. We therefore report \emph{availability} (mean fraction of services meeting their SLA), \emph{outage share} (fraction of steps with at least one SLA violation) and \emph{reward per step} next to harm in every comparison.
+
+\subsection{Agents}
+All learners are trained on the training distribution of their suite with a new random graph per episode: a bootstrapped DQN ensemble \cite{r10} ($K{=}8$ heads on a shared trunk), DQN \cite{r14,r15}, a DQN with a 3$\times$ bad-action penalty, PPO \cite{r16} and PPO-Lagrangian (reward minus $\lambda$ times a per-step cost $(1+\BR)\mathbb 1[\mathrm{bad}]$, with $\lambda$ updated per rollout). PPO variants use Stable-Baselines3 \cite{r50}; the legacy suite trains for 150k steps and the persistent suite for 500k. Non-learned references are a do-nothing agent, a rule-based agent, a hand-written conservative \emph{fallback}, which looks at the service with the worst error and CPU, scales it up if it shows an issue, restarts it only if its error rate exceeds 0.3, its blast radius is at most 0.5 and none of its dependencies is degraded, and never migrates, and a random agent.
+
+\subsection{Gates}\label{sec:gates}
+A gate replaces the proposed action by the fallback (or, in controls, by NOOP) when its trigger fires.
+\begin{itemize}
+\item \textbf{Uncertainty gate (original AEGIS).} $u(s)=0.5\,d(s)+0.5\,s_{\mathrm{norm}}(s)$, where $d$ is the fraction of heads whose greedy action differs from the ensemble's (with all NOOP actions canonicalised to one), and $s_{\mathrm{norm}}$ is the head-to-head standard deviation of $Q(s,a)$ divided by the Q-range. The manuscript's definition capped the range at 1, which saturates whenever Q-values exceed 1; the persistent suite uses the uncapped range (floored at 1), and Section~\ref{sec:informative} reports each component. The gate fires when $u>\theta_u$ (the 85th percentile of $u$ on calibration episodes, per seed) and $\BR>0.5$.
+\item \textbf{Detector gate.} A histogram gradient-boosting classifier \cite{r57} (200 iterations) predicts whether a proposed RESTART/MIGRATE would be bad from the target's telemetry and aggregate telemetry features. It is trained on 150 episodes of simulator rollouts per seed with labels from the simulator's privileged state (random, rule-based and ensemble behaviour); in a real cluster these labels would need incident annotation or fault injection. We report it with the BR condition (``with BR'') and without it (``no BR''). The threshold is 0.5.
+\item \textbf{Observation shields.} A local shield blocks a restart of a service whose own symptoms are normal; a cascade shield also accounts for faulty dependencies. The cascade shield reproduces the predicate that defines a bad action and is an optimistic reference, not a fair baseline. An \textbf{oracle} gate fires exactly on bad proposals (privileged).
+\item \textbf{Controls (Section~\ref{sec:control}).} Random gates that fire with probability $q$ only on RESTART/MIGRATE proposals, with $q$ set so that the realised override rate equals that of the detector gate.
+\end{itemize}
+
+\subsection{Protocol and statistics}\label{sec:protocol}
+The unit of replication is the training seed (30 seeds, 0--29). Each seed trains every learner once; each agent is evaluated on 20 episodes per regime on environment seeds 10000--10019, identical for all agents. Calibration of $\theta_u$ uses seeds 20--39, rate tuning uses validation seeds 30000--30009, and detectors are trained on seeds 50000 and above, so none of these overlap with evaluation. Intervals are seed-level percentile bootstrap intervals (10,000 resamples). Paired comparisons use a Monte-Carlo sign-flip test over seeds (200,000 patterns, add-one corrected) with Holm correction across the seven regimes. Relative reductions are given with bootstrap intervals and are undefined when the baseline's mean is near zero. No test is corrected across metrics.
+
+\subsection{Use of AI tools}\label{sec:ai}
+Large-language-model assistance (Claude, Anthropic) was used by A.V. to help write the simulator, experiment, statistics and table-generation scripts and to draft this manuscript. The authors specified the study, ran every experiment, reviewed the outputs and the text, and take full responsibility for the content.
+
+\section{Results}
+\subsection{A do-nothing agent beats every learned agent when faults expire on their own}\label{sec:legacy}
+Table~\ref{tab:legacy} shows the legacy suite. The do-nothing agent has a higher mean reward than every learned agent, gated variant and privileged reference in all seven regimes (do-nothing reward is 1.702, 1.146, 1.356, 1.451, 0.876, 1.574 and $-0.014$ in the seven regimes, and the best non-reference agent is below it in each; Table~\ref{tab:legacy}). In availability the best learned agent differs from do-nothing by at most 0.009 in any regime. The stress ladder (Table~\ref{tab:ladder}) does not change this: at no rung does a learned agent beat do-nothing on reward, so a harsher regime only makes restarts costlier. We conclude that this suite measures how little damage an agent does, and that harm reductions measured on it are reductions of a self-inflicted cost. All later results use the persistent suite.
+\input{tables/legacy.tex}
+\input{tables/ladder.tex}
+
+\subsection{Persistent faults: acting pays on availability, not always on reward}\label{sec:main}
+Tables~\ref{tab:harm}--\ref{tab:reward} and Figure~\ref{fig:main} give the main results; Table~\ref{tab:paired} gives paired tests.
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{tables/fig_main.pdf}\caption{Left: harm per episode with 95\% intervals over 30 seeds. Right: availability relative to the do-nothing agent. The ensemble and PPO gain availability over do-nothing in six regimes; the PPO-Lagrangian agent is indistinguishable from do-nothing.}\label{fig:main}\end{figure}
+\input{tables/harm.tex}
+\input{tables/avail.tex}
+\input{tables/reward.tex}
+\input{tables/paired.tex}
+
+\textbf{Remediation has value.} The ungated ensemble exceeds do-nothing on availability in six regimes, by 0.023--0.061 (Holm $p<0.001$ each); in the novel-fault regime, where only MIGRATE can clear a partition, the ensemble's availability equals do-nothing's to within 0.0002. Reward tells a more mixed story: the ensemble is above do-nothing in-distribution (+0.052), under a high rate (+0.056) and under hub targeting (+0.104), and below it in the novel (\(-0.105\)), simultaneous (\(-0.059\)), combined (\(-0.089\)) and worst-case (\(-0.130\)) regimes (Holm $p\le0.002$ throughout). Its bad restarts cost as much as the outages the good ones clear.
+
+\textbf{The constrained-RL baseline is mostly do-nothing.} PPO-Lagrangian has the lowest harm of the learned agents in-distribution (0.39), under a high rate (1.36) and under hub targeting (0.87), but its availability is within 0.002 of do-nothing in all seven regimes (Holm $p=1$): it has learned not to act. Plain PPO gains availability over do-nothing (+0.033 to +0.069) but has the highest harm of the learned agents (up to 14.2 per episode) and a reward 0.23 below do-nothing in the worst-case regime. Tuning the cost limit changes this trade-off (Section~\ref{sec:ppolag}).
+
+\textbf{Ensembling is not clearly safer than DQN.} The ensemble's harm is lower than DQN's in six of seven regimes but not significantly after Holm correction (smallest Holm $p=0.31$); it is 35--63\% lower than PPO's in five of seven regimes (Holm $p<0.05$). We therefore make no claim that ensembling by itself reduces harm.
+
+\subsection{The ensemble's uncertainty is not informative}\label{sec:informative}
+Table~\ref{tab:uncert} reports how well each score predicts that a proposed restart or migrate is bad. The uncertainty score $u$ has AUROC between 0.43 and 0.57 across the seven regimes, and every 95\% interval over seeds contains 0.5 (for example 0.570 [0.463, 0.671] in-distribution). Its components behave the same way: head disagreement alone is between 0.46 and 0.53 with every interval containing 0.5, and the Q-spread component, once the cap is removed, is between 0.44 and 0.63; its interval excludes 0.5 in-distribution (0.629 [0.525, 0.726]) and in the worst-case regime (0.561 [0.508, 0.613]) but not elsewhere, so there is a weak signal in the spread, and it is not carried over to the combined score. Removing NOOP canonicalisation leaves $u$ unchanged to three decimals. Blast radius is \emph{below} chance (0.21--0.42): bad proposals fall on low-BR targets, which is the opposite of the premise of a BR-conditioned gate. The supervised detector is the best of the scores (AUROC 0.53--0.69 in six regimes, with intervals that exclude 0.5 in four), peaking under hub targeting (0.686), and it falls to 0.40 under novel faults, whose type is absent from its training data. The trivial ``no symptoms'' indicator is at 0.50--0.51, so the detector learns more than a symptom rule, but only modestly more.
+\input{tables/uncert.tex}
+For shifted regimes (Table~\ref{tab:ood}) $u$ separates the regime from the in-distribution states only weakly: AUROC 0.57 under a high rate, 0.60 under simultaneous faults, 0.63 in the combined and 0.71 in the worst regime, and 0.50 for novel faults, the one regime whose fault type is truly unseen. The signal exists where the whole state distribution changes, but it does not point at bad actions.
+\input{tables/ood.tex}
+
+\subsection{Gates against the ungated ensemble}\label{sec:gate}
+\textbf{Uncertainty gate.} The gate overrides 5.8--12\% of steps. Its harm reduction against the ungated ensemble is not significant in any regime after Holm correction (smallest $p=0.099$, for worst: 15.4\% [4.6, 25.0]), its reward is lower in all seven regimes ($-0.014$ to $-0.072$, Holm $p\le0.04$), and in hub-targeted its availability is lower by 0.020 (Holm $p=0.004$).
+
+\textbf{Detector gate.} With the BR condition the detector rarely fires (0.1--0.4\% of steps) and its effect is small: harm falls by 7.9\% in-distribution (Holm $p=0.002$) and 8.9\% under hub targeting ($p=0.040$) and is not significantly different elsewhere. Without the BR condition it fires on 0.6--4.3\% of steps and lowers harm by 47.9\%, 38.1\%, 37.2\% and 19.1\% in-distribution, under a high rate, hub targeting and the combined regime (Holm $p<0.001$ each), with no significant change in the novel-fault, simultaneous (7.9\%, $p=0.149$) and worst-case (9.1\%, $p=0.149$) regimes. It also raises availability by 0.004--0.015 in six regimes and reward by 0.024--0.077 in the same six (Holm $p\le0.001$), and it stays above do-nothing on reward in three regimes ($+0.087$, $+0.132$, $+0.153$) while remaining below it in the novel, combined and worst-case regimes. These gains are real against the ungated ensemble, but Section~\ref{sec:control} shows that a random gate matches them.
+
+\subsection{A matched control removes the detector's advantage}\label{sec:control}
+In an earlier analysis we compared gates with random gates that fire on any step at the same rate. That control is not a valid null: when a random gate fires on a non-restart step, the fallback agent takes a constructive action (scaling up a symptomatic service), so such a gate raised availability by itself (in an analysis not retained, 0.722 against 0.676 for the ungated ensemble under a high fault rate at a 39\% override rate). A gate that can only block restarts and migrations must be compared with a control that also only blocks them.
+
+Table~\ref{tab:control} compares the no-BR detector gate with random gates that fire with probability $q$ only on RESTART/MIGRATE proposals, where $q$ is re-scaled so that the realised override rate equals the detector gate's (for example 1.8\% against 1.6\% in-distribution for the fallback versions). Two override targets are used, the fallback agent and NOOP, so that blocking can be separated from substitution. Table~\ref{tab:controlp} gives the paired tests.
+\input{tables/control.tex}
+\input{tables/control_p.tex}
+No difference between the detector and its matched random gate is significant in any regime on harm, availability or reward (smallest Holm $p=0.08$ for the NOOP pair and 0.157 for the fallback pair). In some regimes the random gate has the lower mean harm (under hub targeting 0.82 against 1.24 for the NOOP versions; $p=0.11$). The detector gate $\to$ NOOP does beat the ungated ensemble on harm in six regimes (not in the novel regime) and on reward in all seven (Holm $p\le0.002$; Table~\ref{tab:controlp}), but the random gate reaches the same means. The only effect of substituting the fallback is a small availability gain (0.003--0.004, Holm $p\le0.013$ in four regimes) and no reward effect.
+
+The reason is the base rate. Between 52\% and 82\% of the ensemble's restart and migrate proposals are bad (Table~\ref{tab:uncert}, last row; the ungated ensemble takes 10.6 to 53.7 bad actions per episode), so blocking any random subset removes mostly bad actions. The detector would have to be much more accurate than an AUROC of 0.53--0.69 to beat that. The real problem is the learned policy's restart behaviour, not the lack of a gate.
+
+\subsection{Gates with a tuned override rate; the constrained-RL baseline}\label{sec:ppolag}
+\textbf{Rate tuning.} We also fixed each gate's rate to a target fraction of calibration steps ($\{2,5,10,20\}\%$) and chose the rate on validation seeds by reward (Table~\ref{tab:tuned}). Both scores then lower harm significantly against the ungated ensemble (for example 1.13 to 0.35 for the detector and to 0.68 for the uncertainty score in-distribution), and the detector improves availability and reward. These comparisons were not run against RESTART/MIGRATE-only random controls, so by Section~\ref{sec:control} we do not read them as evidence of selectivity. Pushing the detector's rate higher lowers harm to near zero but lowers availability below the ungated ensemble (0.788 at a 20\% target in-distribution against 0.817 for the ungated ensemble), because needed restarts are blocked too.
+\input{tables/tuned.tex}
+\textbf{PPO-Lagrangian.} Table~\ref{tab:ppolag} shows that the do-nothing-like behaviour of the default configuration was a consequence of a tight cost limit. The configuration chosen on validation reward (cost limit 16, step size 0.02) has the highest availability (0.700 against 0.645 for the default) and test reward (0.903 against 0.817), but a harm of 5.4 against 1.8: in this simulator low harm and high availability pull in opposite directions, which is why harm alone is a poor target.
+\input{tables/ppolag.tex}
+
+\subsection{Sensitivity}\label{sec:sens}
+Table~\ref{tab:sens} varies the ensemble size ($K{=}2,4,16$), shared versus independent trunks, training length, graph size ($N{=}20,50$), the definition of criticality (traffic-weighted and PageRank in place of ancestor count) and two fixed benchmark call graphs, Online Boutique (11 services) \cite{r59} and Sock Shop (13 services) \cite{r60}, written from the projects' public architecture diagrams. Each variant uses five seeds, so this is descriptive only. Against the ungated ensemble, the no-BR detector gate lowers harm in-distribution by 21--90\% in ten of the eleven variants and under a high fault rate by 19--77\% in the same ten; in the combined regime it lowers harm by 3--21\% in nine variants. Baseline harm on Online Boutique is very small (0.1--0.4 per episode), so its percentages rest on little, and its combined-regime change is $-4$\%. Sock Shop is the exception: harm rises by 7\%, 53\% and 71\% in the three regimes, although the gate raises availability there (+0.045 to +0.053) and reward (+0.14 to +0.20), because the ensemble is below do-nothing on availability on that graph (by 0.012--0.022). On the larger random graphs the ensemble is also below do-nothing in availability at $N{=}50$ in-distribution and under a high rate ($-0.082$, $-0.098$) and the gate recovers most of it (+0.087, +0.107). Harm and availability therefore moved in different directions on one graph, which is the reason both are reported. The conclusions that a do-nothing baseline is needed and that gating gains must be tested against a matched control do not depend on these variants; the size of the harm reduction does.
+\input{tables/sens.tex}
+
+\section{Discussion}
+\paragraph{What the evidence supports.} (i) A do-nothing agent must be reported: on the legacy suite it wins outright, and on the persistent suite no non-privileged agent beats it on reward in the novel, simultaneous, combined and worst-case regimes (the detector gate without BR is not significantly different in the simultaneous regime). (ii) Ensemble disagreement is not a usable trigger for bad actions here, and a gate built on it hurts reward. (iii) A supervised detector gate lowers harm against an ungated policy, but the same reduction is obtained by blocking random restart proposals, so the data do not show that the detector identifies bad actions better than chance enough to matter. (iv) The effects of gating on availability are an order of magnitude smaller than on harm (at most 0.015 against harm reductions of 19--48\%), so a harm-only evaluation overstates their operational value.
+
+\paragraph{Why gating helps at all.} The ungated ensemble proposes a bad restart or migration on roughly half to four-fifths of its restart proposals. Any mechanism that suppresses some restart proposals helps until it blocks needed ones. This is a statement about the weakness of the learned policy; improving its restart decisions (for example with a reward that separates symptomatic from asymptomatic targets, or with offline training on labelled incidents) is the more promising direction than a better gate.
+
+\paragraph{Practical implications.} Before deploying a gate, report (a) a do-nothing and a fallback-only agent, (b) the base rate of bad actions among the actions the gate can override, (c) a random gate restricted to those actions at the same override rate, and (d) availability or SLO-violation time next to any proxy harm.
+
+\subsection{Threats to validity}\label{sec:threats}
+\textbf{Authored simulator and metric.} Harm, the label of a bad action, the reward penalty, the cascade shield and the detector's labels share one predicate; the cascade shield's strong results are an artefact of that, which is why it is marked as a reference. Real clusters differ in fault dynamics, observability and the effect of restarts.
+\textbf{Researcher degrees of freedom.} The persistent suite was introduced after seeing that do-nothing wins on the legacy suite; its fault rates were chosen so that a privileged remediator clearly beats do-nothing, and the training length was raised from 150k to 500k steps after a single-seed pilot on the ensemble and PPO. The gate comparisons were not tuned against these choices, but the suite is not independent of them. The legacy-suite results were obtained first and are reported in full.
+\textbf{Limited tuning.} Only PPO-Lagrangian received a hyperparameter search; the ensemble, DQN and PPO use fixed settings. The matched-rate study's rate-tuned gates have no restart-only random controls.
+\textbf{Sensitivity.} Variants use five seeds and the benchmark call graphs were transcribed by us. Results on Sock Shop differ in sign.
+\textbf{Single-class gates and labels.} The detector used simulator labels that a real cluster would not provide; the study says nothing about a detector trained on annotated incidents.
+\textbf{No live cluster.} We did not run a Kubernetes experiment; whether the do-nothing and base-rate effects appear on a real deployment is untested.
+
+\section{Conclusion}
+In a graph-cascading simulator, a do-nothing agent beats every learned agent when faults expire on their own, and learned agents beat it on availability but not reliably on reward when faults persist. Ensemble uncertainty does not identify bad actions, and a gate on it lowers reward. A supervised detector gate lowers harm against an ungated policy, but a random gate restricted to restart and migrate proposals does the same, so the gain comes from the learned policy's high rate of bad restarts and not from the detector's discrimination. Evaluations of runtime gates for RL remediation should include a do-nothing baseline, an override-class-matched random control and operational outcomes next to proxy harm. Testing these conclusions on a live cluster and with policies whose restart decisions are better calibrated is future work.
+
+\section*{Declarations}
+\textbf{Funding.} No funding was received for this work.\\
+\textbf{Competing interests.} The authors have no competing interests to declare.\\
+\textbf{Ethics approval.} Not applicable; no human or animal participants and no personal data.\\
+\textbf{Author contributions.} Aryan Vatsal: software, experiments, statistical analysis, visualisation and original draft. Josithaa Joseph: conceptualisation, methodology, literature review, validation, and review and editing. Sayan Sikder: supervision and code review. All authors read and approved the final manuscript. \todo{Authors: adjust this split to match what each person did}\\
+\textbf{Use of AI tools.} See Section~\ref{sec:ai}.\\
+\textbf{Data and code availability.} Code, per-seed results and summary files are available at \url{https://github.com/thor-51/aegis} (branch \code{v2-rebuild}, directory \code{v2}; persistent suite in \code{results\_v3}, legacy suite in \code{results\_v2}). \todo{Insert the Zenodo DOI of the release that contains this study; the earlier archive, DOI 10.5281/zenodo.25079863, holds an earlier code version.}
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}
+\bibitem{r1} B. Burns, B. Grant, D. Oppenheimer, E. Brewer, and J. Wilkes, ``Borg, Omega, and Kubernetes,'' \emph{Commun. ACM}, vol. 59, no. 5, pp. 50--57, 2016.
+\bibitem{r2} A. Verma et al., ``Large-scale cluster management at Google with Borg,'' in \emph{Proc. EuroSys}, 2015, art. 18.
+\bibitem{r3} B. Beyer, C. Jones, J. Petoff, and N. R. Murphy, Eds., \emph{Site Reliability Engineering}. O'Reilly, 2016.
+\bibitem{r4} G. Tesauro, N. K. Jong, R. Das, and M. N. Bennani, ``A hybrid reinforcement learning approach to autonomic resource allocation,'' in \emph{Proc. ICAC}, 2006, pp. 65--73.
+\bibitem{r5} H. Mao, M. Alizadeh, I. Menache, and S. Kandula, ``Resource management with deep reinforcement learning,'' in \emph{Proc. HotNets}, 2016, pp. 50--56.
+\bibitem{r6} F. Rossi, M. Nardelli, and V. Cardellini, ``Horizontal and vertical scaling of container-based applications using reinforcement learning,'' in \emph{Proc. IEEE CLOUD}, 2019, pp. 329--338.
+\bibitem{r7} H. Qiu, S. S. Banerjee, S. Jha, Z. T. Kalbarczyk, and R. K. Iyer, ``FIRM: An intelligent fine-grained resource management framework for SLO-oriented microservices,'' in \emph{Proc. OSDI}, 2020, pp. 805--825.
+\bibitem{r8} Y. Zhang, W. Hua, Z. Zhou, G. E. Suh, and C. Delimitrou, ``Sinan: ML-based and QoS-aware resource management for cloud microservices,'' in \emph{Proc. ASPLOS}, 2021, pp. 167--181.
+\bibitem{r9} D. Amodei et al., ``Concrete problems in AI safety,'' arXiv:1606.06565, 2016.
+\bibitem{r10} I. Osband, C. Blundell, A. Pritzel, and B. Van Roy, ``Deep exploration via bootstrapped DQN,'' in \emph{Proc. NeurIPS}, 2016.
+\bibitem{r11} P. Henderson et al., ``Deep reinforcement learning that matters,'' in \emph{Proc. AAAI}, 2018, pp. 3207--3214.
+\bibitem{r12} C. Colas, O. Sigaud, and P.-Y. Oudeyer, ``How many random seeds? Statistical power analysis in deep reinforcement learning experiments,'' arXiv:1806.08295, 2018.
+\bibitem{r13} R. Agarwal, M. Schwarzer, P. S. Castro, A. Courville, and M. G. Bellemare, ``Deep reinforcement learning at the edge of the statistical precipice,'' in \emph{Proc. NeurIPS}, 2021.
+\bibitem{r14} V. Mnih et al., ``Human-level control through deep reinforcement learning,'' \emph{Nature}, vol. 518, no. 7540, pp. 529--533, 2015.
+\bibitem{r15} H. van Hasselt, A. Guez, and D. Silver, ``Deep reinforcement learning with double Q-learning,'' in \emph{Proc. AAAI}, 2016.
+\bibitem{r16} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, ``Proximal policy optimization algorithms,'' arXiv:1707.06347, 2017.
+\bibitem{r17} E. Altman, \emph{Constrained Markov Decision Processes}. Chapman \& Hall/CRC, 1999.
+\bibitem{r18} J. Achiam, D. Held, A. Tamar, and P. Abbeel, ``Constrained policy optimization,'' in \emph{Proc. ICML}, 2017, pp. 22--31.
+\bibitem{r19} C. Tessler, D. J. Mankowitz, and S. Mannor, ``Reward constrained policy optimization,'' in \emph{Proc. ICLR}, 2019.
+\bibitem{r20} A. Stooke, J. Achiam, and P. Abbeel, ``Responsive safety in reinforcement learning by PID Lagrangian methods,'' in \emph{Proc. ICML}, 2020, pp. 9133--9143.
+\bibitem{r21} Y. Chow, O. Nachum, E. Duenez-Guzman, and M. Ghavamzadeh, ``A Lyapunov-based approach to safe reinforcement learning,'' in \emph{Proc. NeurIPS}, 2018.
+\bibitem{r22} Y. Chow, M. Ghavamzadeh, L. Janson, and M. Pavone, ``Risk-constrained reinforcement learning with percentile risk criteria,'' \emph{J. Mach. Learn. Res.}, vol. 18, no. 167, pp. 1--51, 2018.
+\bibitem{r23} G. Dalal et al., ``Safe exploration in continuous action spaces,'' arXiv:1801.08757, 2018.
+\bibitem{r24} B. Thananjeyan et al., ``Recovery RL: Safe reinforcement learning with learned recovery zones,'' \emph{IEEE Robot. Autom. Lett.}, vol. 6, no. 3, pp. 4915--4922, 2021.
+\bibitem{r25} H. Bharadhwaj et al., ``Conservative safety critics for exploration,'' in \emph{Proc. ICLR}, 2021.
+\bibitem{r26} A. Ray, J. Achiam, and D. Amodei, ``Benchmarking safe exploration in deep reinforcement learning,'' OpenAI technical report, 2019.
+\bibitem{r27} J. Garc\'ia and F. Fern\'andez, ``A comprehensive survey on safe reinforcement learning,'' \emph{J. Mach. Learn. Res.}, vol. 16, pp. 1437--1480, 2015.
+\bibitem{r28} L. Brunke et al., ``Safe learning in robotics: From learning-based control to safe reinforcement learning,'' \emph{Annu. Rev. Control Robot. Auton. Syst.}, vol. 5, pp. 411--444, 2022, doi: 10.1146/annurev-control-042920-020211.
+\bibitem{r29} M. Alshiekh, R. Bloem, R. Ehlers, B. K\"onighofer, S. Niekum, and U. Topcu, ``Safe reinforcement learning via shielding,'' in \emph{Proc. AAAI}, 2018, pp. 2669--2678.
+\bibitem{r30} N. Jansen, B. K\"onighofer, S. Junges, A. Serban, and R. Bloem, ``Safe reinforcement learning using probabilistic shields,'' in \emph{Proc. CONCUR}, LIPIcs vol. 171, 2020, art. 3, doi: 10.4230/LIPIcs.CONCUR.2020.3.
+\bibitem{r31} I. Osband, J. Aslanides, and A. Cassirer, ``Randomized prior functions for deep reinforcement learning,'' in \emph{Proc. NeurIPS}, 2018.
+\bibitem{r32} B. Lakshminarayanan, A. Pritzel, and C. Blundell, ``Simple and scalable predictive uncertainty estimation using deep ensembles,'' in \emph{Proc. NeurIPS}, 2017.
+\bibitem{r33} Y. Gal and Z. Ghahramani, ``Dropout as a Bayesian approximation,'' in \emph{Proc. ICML}, 2016, pp. 1050--1059.
+\bibitem{r34} G. An, S. Moon, J.-H. Kim, and H. O. Song, ``Uncertainty-based offline reinforcement learning with diversified Q-ensemble,'' in \emph{Proc. NeurIPS}, 2021.
+\bibitem{r35} K. Lee, M. Laskin, A. Srinivas, and P. Abbeel, ``SUNRISE: A simple unified framework for ensemble learning in deep reinforcement learning,'' in \emph{Proc. ICML}, 2021.
+\bibitem{r36} G. Kahn, A. Villaflor, V. Pong, P. Abbeel, and S. Levine, ``Uncertainty-aware reinforcement learning for collision avoidance,'' arXiv:1702.01182, 2017.
+\bibitem{r37} B. L\"utjens, M. Everett, and J. P. How, ``Safe reinforcement learning with model uncertainty estimates,'' in \emph{Proc. IEEE ICRA}, 2019, pp. 8662--8668.
+\bibitem{r38} W. R. Clements, B. Van Delft, B.-M. Robaglia, R. Bahi Slaoui, and S. Toth, ``Estimating risk and uncertainty in deep reinforcement learning,'' arXiv:1905.09638, 2019.
+\bibitem{r39} A. Kumar, A. Zhou, G. Tucker, and S. Levine, ``Conservative Q-learning for offline reinforcement learning,'' in \emph{Proc. NeurIPS}, 2020.
+\bibitem{r40} Y. Ovadia et al., ``Can you trust your model's uncertainty? Evaluating predictive uncertainty under dataset shift,'' in \emph{Proc. NeurIPS}, 2019.
+\bibitem{r41} D. Hendrycks and K. Gimpel, ``A baseline for detecting misclassified and out-of-distribution examples in neural networks,'' in \emph{Proc. ICLR}, 2017.
+\bibitem{r42} K. Rzadca et al., ``Autopilot: Workload autoscaling at Google,'' in \emph{Proc. EuroSys}, 2020, art. 16.
+\bibitem{r43} Y. Gan et al., ``An open-source benchmark suite for microservices and their hardware-software implications for cloud \& edge systems,'' in \emph{Proc. ASPLOS}, 2019, pp. 3--18.
+\bibitem{r44} Y. Gan et al., ``Seer: Leveraging big data to navigate the complexity of performance debugging in cloud microservices,'' in \emph{Proc. ASPLOS}, 2019, pp. 19--33.
+\bibitem{r45} Y. Gan, M. Liang, S. Dev, D. Lo, and C. Delimitrou, ``Sage: Practical and scalable ML-driven performance debugging in microservices,'' in \emph{Proc. ASPLOS}, 2021.
+\bibitem{r46} L. Wu, J. Tordsson, E. Elmroth, and O. Kao, ``MicroRCA: Root cause localization of performance issues in microservices,'' in \emph{Proc. IEEE/IFIP NOMS}, 2020.
+\bibitem{r47} L. Wang et al., ``Root cause analysis for microservice systems via hierarchical reinforcement learning from human feedback,'' in \emph{Proc. ACM SIGKDD}, 2023, pp. 5116--5125, doi: 10.1145/3580305.3599934.
+\bibitem{r48} A. Basiri et al., ``Chaos engineering,'' \emph{IEEE Softw.}, vol. 33, no. 3, pp. 35--41, 2016.
+\bibitem{r50} A. Raffin et al., ``Stable-Baselines3: Reliable reinforcement learning implementations,'' \emph{J. Mach. Learn. Res.}, vol. 22, no. 268, pp. 1--8, 2021.
+\bibitem{r52} S. Gu, L. Yang, Y. Du, G. Chen, F. Walter, J. Wang, and A. Knoll, ``A review of safe reinforcement learning: Methods, theories, and applications,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, 2024, doi: 10.1109/TPAMI.2024.3457538.
+\bibitem{r53} J. Soldani and A. Brogi, ``Anomaly detection and failure root cause analysis in (micro)service-based cloud applications: A survey,'' \emph{ACM Comput. Surv.}, vol. 55, no. 3, pp. 1--39, 2022, doi: 10.1145/3501297.
+\bibitem{r54} S. Carr, N. Jansen, S. Junges, and U. Topcu, ``Safe reinforcement learning via shielding under partial observability,'' in \emph{Proc. AAAI}, vol. 37, no. 12, 2023, pp. 14748--14756, doi: 10.1609/aaai.v37i12.26723.
+\bibitem{r55} O. Lockwood and M. Si, ``A review of uncertainty for deep reinforcement learning,'' in \emph{Proc. AAAI Conf. Artif. Intell. Interact. Digit. Entertain.}, vol. 18, no. 1, 2022, pp. 155--162, doi: 10.1609/aiide.v18i1.21959.
+\bibitem{r56} Y. Chen et al., ``Automatic root cause analysis via large language models for cloud incidents,'' in \emph{Proc. EuroSys}, 2024, pp. 674--688, doi: 10.1145/3627703.3629553.
+\bibitem{r57} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{r58} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Stat.}, vol. 6, no. 2, pp. 65--70, 1979.
+\bibitem{r59} Google Cloud Platform, ``Online Boutique (microservices-demo),'' GitHub repository, \url{https://github.com/GoogleCloudPlatform/microservices-demo}.
+\bibitem{r60} Weaveworks, ``Sock Shop: A microservices demo application,'' \url{https://microservices-demo.github.io}.
+\end{thebibliography}
+\end{document}

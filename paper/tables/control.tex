@@ -1,0 +1,32 @@
+\begin{table}[t]\centering
+\caption{Detector gate versus random gates that fire only on RESTART/MIGRATE proposals at the same realised override rate (30 seeds).}\label{tab:control}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Agent & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
+\midrule
+\multicolumn{8}{l}{\emph{Harm}} \\
+\quad Ensemble (ungated) & 1.13 & 3.36 & 3.28 & 3.83 & 2.00 & 6.38 & 7.21 \\
+\quad Detector gate $\to$ fallback & 0.59 & 2.08 & 3.28 & 3.52 & 1.25 & 5.16 & 6.56 \\
+\quad RM-only random $\to$ fallback & 0.76 & 1.82 & 3.06 & 3.19 & 1.12 & 5.04 & 6.31 \\
+\quad Detector gate $\to$ NOOP & 0.56 & 1.92 & 3.33 & 3.27 & 1.23 & 5.09 & 6.33 \\
+\quad RM-only random $\to$ NOOP & 0.64 & 1.76 & 3.09 & 3.01 & 0.82 & 4.88 & 6.29 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Availability}} \\
+\quad Ensemble (ungated) & 0.817 & 0.676 & 0.734 & 0.614 & 0.751 & 0.511 & 0.434 \\
+\quad Detector gate $\to$ fallback & 0.824 & 0.691 & 0.734 & 0.622 & 0.760 & 0.519 & 0.438 \\
+\quad RM-only random $\to$ fallback & 0.822 & 0.686 & 0.734 & 0.624 & 0.759 & 0.520 & 0.440 \\
+\quad Detector gate $\to$ NOOP & 0.823 & 0.687 & 0.734 & 0.619 & 0.756 & 0.516 & 0.436 \\
+\quad RM-only random $\to$ NOOP & 0.818 & 0.684 & 0.734 & 0.619 & 0.756 & 0.515 & 0.434 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Reward per step}} \\
+\quad Ensemble (ungated) & 1.336 & 0.856 & 1.037 & 0.644 & 1.117 & 0.301 & 0.044 \\
+\quad Detector gate $\to$ fallback & 1.371 & 0.933 & 1.038 & 0.683 & 1.165 & 0.348 & 0.068 \\
+\quad RM-only random $\to$ fallback & 1.364 & 0.922 & 1.043 & 0.695 & 1.160 & 0.353 & 0.074 \\
+\quad Detector gate $\to$ NOOP & 1.374 & 0.931 & 1.040 & 0.681 & 1.160 & 0.353 & 0.072 \\
+\quad RM-only random $\to$ NOOP & 1.358 & 0.921 & 1.042 & 0.690 & 1.165 & 0.348 & 0.066 \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\end{table}

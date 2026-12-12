@@ -1,0 +1,19 @@
+\begin{table}[t]\centering
+\caption{PPO-Lagrangian tuning (10 seeds, average over four regimes). The configuration is selected on validation reward only.}\label{tab:ppolag}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Cost limit / step size & Val. reward & Test reward & Test harm & Test avail. \\
+\midrule
+1 / 0.05 (default) & 1.246 & 0.817 & 1.82 & 0.645 \\
+4 / 0.02 & 1.224 & 0.804 & 5.73 & 0.665 \\
+4 / 0.2 & 1.244 & 0.823 & 1.13 & 0.643 \\
+16 / 0.02 & 1.282 & 0.903 & 5.38 & 0.700 \\
+16 / 0.2 & 1.203 & 0.825 & 5.10 & 0.679 \\
+64 / 0.02 & 1.231 & 0.894 & 5.39 & 0.703 \\
+64 / 0.2 & 1.262 & 0.888 & 5.75 & 0.698 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Selected on validation: 16 / 0.02.}
+\end{table}

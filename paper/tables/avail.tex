@@ -1,0 +1,28 @@
+\begin{table}[t]\centering
+\caption{Availability (mean fraction of services healthy; higher is better).}\label{tab:avail}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Agent & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
+\midrule
+Do-nothing & 0.781 & 0.620 & 0.734 & 0.588 & 0.691 & 0.483 & 0.411 \\
+Always-fallback & 0.782 & 0.628 & 0.734 & 0.596 & 0.693 & 0.485 & 0.425 \\
+\midrule
+DQN & 0.814 & 0.674 & 0.733 & \textbf{0.623} & 0.755 & 0.522 & 0.444 \\
+DQN-Penalty & 0.807 & 0.668 & 0.727 & 0.609 & 0.745 & 0.512 & 0.436 \\
+PPO & \textbf{0.833} & 0.686 & 0.733 & 0.623 & 0.760 & \textbf{0.531} & \textbf{0.445} \\
+PPO-Lagrangian & 0.781 & 0.621 & 0.734 & 0.590 & 0.691 & 0.484 & 0.410 \\
+\midrule
+Ensemble (ungated) & 0.817 & 0.676 & 0.734 & 0.614 & 0.751 & 0.511 & 0.434 \\
+\midrule
+Uncertainty gate & 0.808 & 0.669 & \textbf{0.734} & 0.610 & 0.731 & 0.505 & 0.433 \\
+Detector gate (with BR) & 0.821 & 0.683 & 0.734 & 0.617 & 0.755 & 0.514 & 0.435 \\
+Detector gate (no BR) & 0.824 & \textbf{0.691} & 0.734 & 0.622 & \textbf{0.760} & 0.519 & 0.438 \\
+\midrule
+Cascade shield$^{\dagger}$ & 0.822 & 0.685 & 0.734 & 0.617 & 0.757 & 0.515 & 0.438 \\
+Oracle gate$^{\ddagger}$ & 0.824 & 0.690 & 0.734 & 0.627 & 0.763 & 0.523 & 0.441 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Mean over 30 training seeds; best non-reference entry in bold. $^{\dagger}$ mirrors the harm metric's own predicate (optimistic reference). $^{\ddagger}$ uses privileged labels.}
+\end{table}
