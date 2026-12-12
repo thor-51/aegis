@@ -1,4 +1,5 @@
 # AEGIS v2: do runtime gates make RL remediation safer?
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25126045.svg)](https://doi.org/10.5281/zenodo.25126045)
 
 This branch (`v2-rebuild`, directory `v2/`) holds the code and results behind the manuscript
 *"Do Runtime Gates Make Reinforcement-Learning Remediation Safer?"* (submitted to the Journal of
