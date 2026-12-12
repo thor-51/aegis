@@ -41,6 +41,7 @@ class BootstrappedDQN:
         self.tgt.load_state_dict(self.net.state_dict())
         self.opt = torch.optim.Adam(self.net.parameters(), lr=lr)
         self.gamma, self.batch, self.mask_p, self.tu, self.tf, self.ls = gamma, batch_size, mask_p, target_update, train_freq, learning_starts
+        self.norm_mode = "capped"      # "capped": manuscript definition (saturates when Q-values exceed 1); "range": std / Q-range
         self.buf = deque(maxlen=buffer_size)
         self.rng = np.random.default_rng(seed)
 
@@ -94,8 +95,11 @@ class BootstrappedDQN:
         """Returns (ensemble action, u(s), vote disagreement d(s), normalised Q dispersion s_norm)."""
         q = self.q_all(obs); qm = q.mean(0); a = int(qm.argmax())
         d = float(np.mean(canon(q.argmax(1)) != canon(a)))
-        spread = min(1.0, float(qm.max() - qm.min()))             # capped at 1
-        s_norm = float(np.clip(q[:, a].std() / (spread + 1e-6), 0.0, 1.0))
+        rng_q = float(qm.max() - qm.min())
+        if self.norm_mode == "capped":
+            s_norm = float(np.clip(q[:, a].std() / (min(1.0, rng_q) + 1e-6), 0.0, 1.0))      # saturates at 1 whenever the Q-range exceeds 1
+        else:
+            s_norm = float(np.clip(q[:, a].std() / max(rng_q, 1.0), 0.0, 1.0))               # std relative to the actual Q-range (floored at 1)
         return a, float(np.clip(0.5 * d + 0.5 * s_norm, 0.0, 1.0)), d, s_norm
 
     def save(self, path):

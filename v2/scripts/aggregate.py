@@ -4,9 +4,10 @@ import numpy as np
 warnings.filterwarnings('ignore')
 from aegis_v2.stats import boot_ci, signflip_p, reduction_ci, holm, fmt_p
 
-DETERMINISTIC = {"random", "rule_based", "always_fallback"}
+DETERMINISTIC = {"random", "rule_based", "always_fallback", "always_noop"}
 PAIRS = [("aegis_full", "bootstrap"), ("aegis_full", "rand_match_aegis"), ("detector_gate", "bootstrap"), ("detector_gate", "rand_match_detector"),
-         ("detector_nobr", "bootstrap"), ("detector_nobr", "rand_match_detnobr"), ("bootstrap", "dqn"), ("bootstrap", "ppo"), ("bootstrap", "ppo_lag")]
+         ("detector_nobr", "bootstrap"), ("detector_nobr", "rand_match_detnobr"), ("bootstrap", "dqn"), ("bootstrap", "ppo"), ("bootstrap", "ppo_lag"),
+         ("bootstrap", "always_noop"), ("ppo_lag", "always_noop"), ("detector_gate", "always_noop"), ("cascade_shield", "always_noop")]
 METRICS = ["harm", "bad_actions", "availability", "outage_share", "reward_per_step", "down_steps", "mttr", "unresolved", "override_rate", "intervention_cost"]
 
 def main():

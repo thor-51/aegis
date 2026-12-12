@@ -1,0 +1,39 @@
+seeds: 5   theta_u mean 0.54
+
+harm per episode (mean [95% CI over seeds])
+agent                          persist_in_         persist_hig         persist_com
+random                               16.00               15.38               14.15
+always_noop                           0.00                0.00                0.00
+rule_based                            2.66                4.80                4.85
+always_fallback                       0.88                3.55                2.77
+bootstrap                 1.58 [0.16,4.16]    3.08 [0.42,6.05]   4.32 [0.62,10.13]
+local_shield              1.49 [0.05,4.11]    2.87 [0.42,5.52]   4.34 [0.66,10.15]
+cascade_shield            0.30 [0.00,0.86]    0.64 [0.07,1.45]    1.16 [0.08,2.92]
+aegis_full                1.47 [0.02,4.17]    3.11 [0.47,6.12]   4.91 [1.41,10.32]
+aegis_no_graph            1.49 [0.25,3.45]    3.07 [1.67,4.53]    5.00 [2.78,8.96]
+br_only                   1.45 [0.30,3.16]    2.65 [0.38,5.62]    3.58 [0.85,7.78]
+oracle_gate               0.29 [0.00,0.83]    0.83 [0.02,2.14]    0.57 [0.04,1.21]
+dqn                       1.56 [0.60,2.98]    4.95 [2.48,7.41]    5.73 [3.75,7.42]
+dqn_penalty               2.54 [1.85,3.36]    4.77 [1.75,9.40]   9.65 [6.33,12.88]
+ppo                       0.70 [0.08,1.46]    5.10 [2.84,7.21]  10.20 [5.18,16.88]
+ppo_lag                   0.38 [0.08,0.69]    1.48 [0.70,2.14]    4.99 [2.09,8.26]
+detector_gate             1.45 [0.06,4.07]    3.31 [0.41,6.24]   4.33 [0.65,10.08]
+detector_nobr             0.76 [0.00,2.21]    1.69 [0.20,3.40]    3.65 [0.65,8.03]
+rand_match_aegis          1.16 [0.04,3.18]    2.60 [0.27,5.38]    4.51 [1.27,9.66]
+rand_match_detector       1.47 [0.06,4.09]    2.95 [0.21,6.00]   4.32 [0.62,10.13]
+rand_match_detnobr        1.44 [0.07,3.95]    2.97 [0.23,6.08]    3.78 [0.59,8.53]
+
+aegis_full vs bootstrap | harm
+  persist_in_distribution red    6.9% [-10.5,92.8]  p=0.501  Holm p=1.000
+  persist_high_rate red   -0.9% [-24.4,6.0]  p=0.875  Holm p=1.000
+  persist_combined red  -13.6% [-125.5,-2.2]  p=0.125  Holm p=0.375
+
+detector_gate vs bootstrap | harm
+  persist_in_distribution red    8.2% [0.0,82.3]  p=0.501  Holm p=1.000
+  persist_high_rate red   -7.5% [-29.7,8.2]  p=1.000  Holm p=1.000
+  persist_combined red   -0.3% [-6.8,0.6]  p=1.000  Holm p=1.000
+
+detector_nobr vs bootstrap | harm
+  persist_in_distribution red   51.5% [44.3,98.6]  p=0.125  Holm p=0.376
+  persist_high_rate red   45.2% [19.9,66.0]  p=0.250  Holm p=0.501
+  persist_combined red   15.5% [-6.8,21.9]  p=0.813  Holm p=0.813

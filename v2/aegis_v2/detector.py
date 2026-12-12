@@ -22,10 +22,10 @@ def features(obs, n, v, t) -> np.ndarray:
                            [lat[v] - lat[others].mean(), err[v] - err[others].mean()], [obs[-1]]]).astype(np.float32)
 
 
-def collect_data(n, seed, episodes=150, policy=None, n_regime=TRAINING):
+def collect_data(n, seed, episodes=150, policy=None, n_regime=TRAINING, graph=None):
     X, y = [], []
     for ep in range(episodes):
-        env = MicroserviceEnvV2(n, 200, n_regime)
+        env = MicroserviceEnvV2(n, 200, n_regime, fixed_graph=graph)
         obs, _ = env.reset(seed=50_000 + seed * 1000 + ep)
         mode = ep % 3
         rnd = RandomAgent(env.action_space.n, seed=ep); rule = RuleBasedAgent(n); rng = np.random.default_rng(ep)

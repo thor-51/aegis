@@ -10,11 +10,11 @@ from pathlib import Path
 import gymnasium as gym
 import numpy as np
 from .env import MicroserviceEnvV2
-from .regimes import TRAINING
+from .regimes import TRAINING, SUITES
 
 
-def make_env(n, seed, penalty=1.0):
-    return MicroserviceEnvV2(n, 200, TRAINING, bad_action_penalty=penalty, seed=seed)
+def make_env(n, seed, penalty=1.0, graph=None, regime=TRAINING):
+    return MicroserviceEnvV2(n, 200, regime, bad_action_penalty=penalty, seed=seed, fixed_graph=graph)
 
 
 class LagWrapper(gym.Wrapper):
@@ -31,32 +31,38 @@ class LagWrapper(gym.Wrapper):
 
 def _train(task):
     algo, seed, steps, n, out, extra = task
+    tag = extra.get("tag", "")
+    reg = SUITES[extra.get("suite", "legacy")]["train"]
+    graph = None
+    if extra.get("graph"):
+        from .graphs import get_graph
+        n, graph = get_graph(extra["graph"])
     import torch; torch.set_num_threads(1)
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     if algo.startswith("bootstrap"):
-        path = out / f"{algo}_seed{seed}.pt"
+        path = out / f"{algo}{tag}_seed{seed}.pt"
         if path.exists(): return str(path), 0.0
         from .ensemble import BootstrappedDQN
-        env = make_env(n, seed)
+        env = make_env(n, seed, graph=graph, regime=reg)
         m = BootstrappedDQN(env.observation_space.shape[0], env.action_space.n, n_heads=extra.get("K", 8),
                             shared_trunk=extra.get("shared", True), seed=seed)
         m.learn(env, steps); m.save(path)
     else:
-        path = out / f"{algo}_seed{seed}.zip"
+        path = out / f"{algo}{tag}_seed{seed}.zip"
         if path.exists(): return str(path), 0.0
         from stable_baselines3 import DQN, PPO
         from stable_baselines3.common.callbacks import BaseCallback
         if algo in ("dqn", "dqn_penalty"):
-            env = make_env(n, seed, 3.0 if algo == "dqn_penalty" else 1.0)
+            env = make_env(n, seed, 3.0 if algo == "dqn_penalty" else 1.0, graph, reg)
             model = DQN("MlpPolicy", env, learning_rate=1e-3, buffer_size=50_000, learning_starts=1000, batch_size=64, gamma=0.99,
                         train_freq=4, target_update_interval=500, exploration_fraction=0.3, exploration_final_eps=0.05, seed=seed, verbose=0, device="cpu")
         elif algo == "ppo":
-            env = make_env(n, seed)
+            env = make_env(n, seed, graph=graph, regime=reg)
             model = PPO("MlpPolicy", env, seed=seed, verbose=0, device="cpu")
         elif algo == "ppo_lag":
             lam = [extra.get("lam0", 0.5)]
-            env = LagWrapper(make_env(n, seed, 0.0), lam)
+            env = LagWrapper(make_env(n, seed, 0.0, graph, reg), lam)
             eta, limit = extra.get("eta", 0.05), extra.get("cost_limit", 1.0)
             class Lam(BaseCallback):
                 def _on_step(self): return True
@@ -82,10 +88,14 @@ def main():
     ap.add_argument("--models", default="models")
     ap.add_argument("--heads", type=int, default=8)
     ap.add_argument("--independent-trunk", action="store_true")
-    ap.add_argument("--tag", default="", help="suffix for bootstrap model names, e.g. _k16")
+    ap.add_argument("--tag", default="", help="suffix for all model names, e.g. _k16")
+    ap.add_argument("--suite", default="legacy", choices=list(SUITES), help="training fault distribution: legacy (self-expiring faults) or persistent")
+    ap.add_argument("--graph", default=None, choices=[None, "online_boutique", "sock_shop"], help="train on a fixed benchmark call graph")
+    ap.add_argument("--cost-limit", type=float, default=1.0, help="PPO-Lagrangian cost limit per episode")
+    ap.add_argument("--eta", type=float, default=0.05, help="PPO-Lagrangian multiplier step size")
     a = ap.parse_args()
-    extra = {"K": a.heads, "shared": not a.independent_trunk}
-    tasks = [(al + (a.tag if al == "bootstrap" else ""), s, a.steps, a.n, a.models, extra) for al in a.algos for s in a.seeds]
+    extra = {"K": a.heads, "shared": not a.independent_trunk, "tag": a.tag, "suite": a.suite, "graph": a.graph, "cost_limit": a.cost_limit, "eta": a.eta}
+    tasks = [(al, s, a.steps, a.n, a.models, extra) for al in a.algos for s in a.seeds]
     with ProcessPoolExecutor(a.workers) as ex:
         for path, dt in ex.map(_train, tasks):
             print(f"{path}  {dt:6.0f}s", flush=True)

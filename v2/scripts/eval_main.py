@@ -20,7 +20,11 @@ if __name__ == "__main__":
     ap.add_argument("--n", type=int, default=8); ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--regimes", nargs="+", default=None)
     ap.add_argument("--det-episodes", type=int, default=150)
+    ap.add_argument("--tag", default="", help="model-name suffix used at training time (e.g. _k16)")
+    ap.add_argument("--suite", default="legacy", choices=["legacy", "persistent"])
+    ap.add_argument("--graph", default=None, choices=[None, "online_boutique", "sock_shop"])
+    ap.add_argument("--criticality", default="ancestors", choices=["ancestors", "traffic_weighted", "pagerank"])
     a = ap.parse_args(); Path(a.out).mkdir(parents=True, exist_ok=True)
-    kw = dict(n=a.n, models=a.models, regimes=a.regimes, det_episodes=a.det_episodes)
+    kw = dict(n=a.n, models=a.models, regimes=a.regimes, det_episodes=a.det_episodes, tag=a.tag, graph_name=a.graph, criticality=a.criticality, suite=a.suite)
     with ProcessPoolExecutor(a.workers) as ex:
         for p in ex.map(one, [(s, kw, a.out) for s in a.seeds]): print("done", p, flush=True)
