@@ -1,3 +1,38 @@
+# AEGIS v2: do runtime gates make RL remediation safer?
+
+This branch (`v2-rebuild`, directory `v2/`) holds the code and results behind the manuscript
+*"Do Runtime Gates Make Reinforcement-Learning Remediation Safer?"* (submitted to the Journal of
+Network and Systems Management). It supersedes the Phase 9 code archived at Zenodo
+DOI 10.5281/zenodo.25079863. New archive: **DOI TBD**.
+
+## Main findings (simulator only; no live-cluster experiment)
+- With self-expiring faults a do-nothing agent beats every learned agent on reward in all 7 regimes.
+- With persistent faults the ensemble beats do-nothing on availability in 6/7 regimes but on reward in 3/7.
+- Ensemble uncertainty does not predict bad actions (AUROC 0.43-0.57, CIs include 0.5).
+- A supervised detector gate cuts harm 19-48% in four regimes, but a random gate restricted to
+  RESTART/MIGRATE proposals at the same rate performs the same (no significant difference).
+
+## Layout
+- `aegis_v2/` simulator, agents, ensemble, detector, gates, statistics
+- `scripts/` evaluation, aggregation, controls, sensitivity and table generation
+- `results_v2/` legacy-suite results (30 seeds); `results_v3/` persistent-suite results, control, sensitivity
+- `paper/` LaTeX source, generated tables and figure
+
+## Reproduce
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt matplotlib
+pytest -q                      # 10 tests
+bash run_persistent.sh         # main persistent suite (long: trains 30 seeds x 500k steps)
+bash run_persistent_3b.sh      # uncertainty analysis, matched-rate, PPO-Lagrangian, sensitivity
+bash run_control.sh            # matched restart/migrate-only random controls
+python3 paper/build_tables.py results_v3 <legacy_summary.json> <ladder.txt> paper/tables
+```
+
+## Caveats
+Harm is an author-defined proxy; the cascade shield and oracle mirror its definition; Online Boutique
+and Sock Shop graphs were transcribed from public diagrams; sensitivity runs use 5 seeds.
+Earlier `rand_match_*` / `random_matched_*` rows used a flawed random control and are not reported.
 # AEGIS — Adaptive Epistemic-uncertainty-Gated Infrastructure Self-healer
 
 Confidence-aware, blast-radius-weighted reinforcement learning for
