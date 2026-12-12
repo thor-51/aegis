@@ -1,0 +1,28 @@
+\begin{table}[t]\centering
+\caption{Blast-weighted harm per episode (mean over 30 seeds, 95\% bootstrap interval over seeds; lower is better).}\label{tab:harm}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Agent & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
+\midrule
+Do-nothing & \textbf{0.00} & \textbf{0.00} & \textbf{0.00} & \textbf{0.00} & \textbf{0.00} & \textbf{0.00} & \textbf{0.00} \\
+Always-fallback & 0.81 & 3.46 & 6.94 & 2.14 & 0.06 & 3.71 & 2.88 \\
+\midrule
+DQN & 1.06\,{\scriptsize[0.74, 1.43]} & 4.26\,{\scriptsize[3.40, 5.18]} & 5.24\,{\scriptsize[3.95, 6.72]} & 4.99\,{\scriptsize[4.24, 5.75]} & 2.65\,{\scriptsize[2.12, 3.18]} & 7.54\,{\scriptsize[6.49, 8.66]} & 10.08\,{\scriptsize[8.03, 12.37]} \\
+DQN-Penalty & 1.19\,{\scriptsize[0.79, 1.62]} & 3.17\,{\scriptsize[2.39, 4.16]} & 5.05\,{\scriptsize[3.84, 6.39]} & 3.77\,{\scriptsize[2.88, 4.76]} & 2.25\,{\scriptsize[1.61, 2.97]} & 7.33\,{\scriptsize[6.10, 8.63]} & 8.86\,{\scriptsize[7.17, 10.60]} \\
+PPO & 1.92\,{\scriptsize[1.28, 2.68]} & 5.17\,{\scriptsize[4.38, 5.99]} & 8.90\,{\scriptsize[7.63, 10.29]} & 8.28\,{\scriptsize[7.03, 9.51]} & 4.42\,{\scriptsize[3.30, 5.73]} & 13.72\,{\scriptsize[11.73, 15.65]} & 14.20\,{\scriptsize[12.24, 16.18]} \\
+PPO-Lagrangian & 0.39\,{\scriptsize[0.21, 0.59]} & 1.36\,{\scriptsize[0.93, 1.81]} & 4.40\,{\scriptsize[3.25, 5.65]} & 2.86\,{\scriptsize[1.96, 3.85]} & 0.87\,{\scriptsize[0.52, 1.24]} & 6.45\,{\scriptsize[4.70, 8.31]} & 9.23\,{\scriptsize[7.14, 11.45]} \\
+\midrule
+Ensemble (ungated) & 1.13\,{\scriptsize[0.72, 1.63]} & 3.36\,{\scriptsize[2.50, 4.27]} & 3.28\,{\scriptsize[2.30, 4.38]} & 3.83\,{\scriptsize[2.79, 4.92]} & 2.00\,{\scriptsize[1.29, 2.77]} & 6.38\,{\scriptsize[4.74, 8.05]} & 7.21\,{\scriptsize[5.33, 9.36]} \\
+\midrule
+Uncertainty gate & 1.15\,{\scriptsize[0.71, 1.66]} & 3.25\,{\scriptsize[2.42, 4.15]} & 3.32\,{\scriptsize[2.47, 4.26]} & 3.45\,{\scriptsize[2.65, 4.27]} & 1.77\,{\scriptsize[1.12, 2.51]} & 5.99\,{\scriptsize[4.53, 7.53]} & 6.10\,{\scriptsize[4.68, 7.63]} \\
+Detector gate (with BR) & 1.04\,{\scriptsize[0.61, 1.55]} & 3.08\,{\scriptsize[2.33, 3.88]} & 3.28\,{\scriptsize[2.30, 4.38]} & 3.81\,{\scriptsize[2.75, 4.93]} & 1.82\,{\scriptsize[1.18, 2.53]} & 6.09\,{\scriptsize[4.51, 7.72]} & 7.13\,{\scriptsize[5.27, 9.25]} \\
+Detector gate (no BR) & 0.59\,{\scriptsize[0.29, 0.93]} & 2.08\,{\scriptsize[1.60, 2.60]} & 3.28\,{\scriptsize[2.31, 4.38]} & 3.52\,{\scriptsize[2.51, 4.60]} & 1.25\,{\scriptsize[0.77, 1.78]} & 5.16\,{\scriptsize[3.85, 6.50]} & 6.56\,{\scriptsize[4.97, 8.39]} \\
+\midrule
+Cascade shield$^{\dagger}$ & 0.16\,{\scriptsize[0.03, 0.34]} & 0.87\,{\scriptsize[0.57, 1.19]} & 2.99\,{\scriptsize[2.14, 3.98]} & 0.94\,{\scriptsize[0.59, 1.32]} & 0.26\,{\scriptsize[0.05, 0.57]} & 2.42\,{\scriptsize[1.77, 3.09]} & 1.30\,{\scriptsize[0.89, 1.75]} \\
+Oracle gate$^{\ddagger}$ & 0.16\,{\scriptsize[0.04, 0.28]} & 0.43\,{\scriptsize[0.24, 0.66]} & 1.23\,{\scriptsize[0.88, 1.59]} & 0.51\,{\scriptsize[0.25, 0.83]} & 0.17\,{\scriptsize[0.04, 0.34]} & 1.13\,{\scriptsize[0.78, 1.51]} & 0.52\,{\scriptsize[0.34, 0.71]} \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Mean over 30 training seeds; best non-reference entry in bold. $^{\dagger}$ mirrors the harm metric's own predicate (optimistic reference). $^{\ddagger}$ uses privileged labels.}
+\end{table}

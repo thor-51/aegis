@@ -1,0 +1,15 @@
+\begin{table}[t]\centering
+\caption{Stress ladder on the legacy simulator (10 training seeds): at no rung does any learned agent beat do-nothing on reward.}\label{tab:ladder}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Rung & Fault parameters & Noop avail. & Noop reward & Best learned & Avail. & Reward \\
+\midrule
+cm1 & fault\_prob = 0.04, dur = 8-25, hub = 0.3, sim = 0.1 & 0.755 & 1.204 & PPO-Lagrangian & 0.753 & 1.175 \\
+cm2 & fault\_prob = 0.05, dur = 10-30, hub = 0.4, sim = 0.15 & 0.630 & 0.829 & PPO-Lagrangian & 0.626 & 0.784 \\
+cm3 & fault\_prob = 0.06, dur = 12-35, hub = 0.5, sim = 0.2 & 0.511 & 0.473 & Cascade shield$^{\dagger}$ & 0.516 & 0.419 \\
+cm4 & fault\_prob = 0.08, dur = 15-45, hub = 0.5, sim = 0.25 & 0.422 & 0.205 & Cascade shield$^{\dagger}$ & 0.426 & 0.105 \\
+\bottomrule
+\end{tabular}}
+\end{table}

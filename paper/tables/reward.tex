@@ -1,0 +1,28 @@
+\begin{table}[t]\centering
+\caption{Environment reward per step (higher is better).}\label{tab:reward}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Agent & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
+\midrule
+Do-nothing & 1.284 & 0.801 & \textbf{1.142} & \textbf{0.703} & 1.012 & \textbf{0.390} & \textbf{0.174} \\
+Always-fallback & 1.244 & 0.706 & 0.925 & 0.634 & 0.970 & 0.229 & 0.037 \\
+\midrule
+DQN & 1.318 & 0.825 & 0.992 & 0.641 & 1.115 & 0.301 & 0.011 \\
+DQN-Penalty & 1.290 & 0.822 & 0.975 & 0.622 & 1.085 & 0.290 & 0.022 \\
+PPO & \textbf{1.373} & 0.827 & 0.897 & 0.589 & 1.114 & 0.244 & -0.057 \\
+PPO-Lagrangian & 1.266 & 0.756 & 1.046 & 0.619 & 0.984 & 0.260 & -0.039 \\
+\midrule
+Ensemble (ungated) & 1.336 & 0.856 & 1.037 & 0.644 & 1.117 & 0.301 & 0.044 \\
+\midrule
+Uncertainty gate & 1.302 & 0.822 & 1.024 & 0.624 & 1.045 & 0.270 & 0.026 \\
+Detector gate (with BR) & 1.347 & 0.879 & 1.038 & 0.651 & 1.129 & 0.312 & 0.046 \\
+Detector gate (no BR) & 1.371 & \textbf{0.933} & 1.038 & 0.683 & \textbf{1.165} & 0.348 & 0.068 \\
+\midrule
+Cascade shield$^{\dagger}$ & 1.379 & 0.943 & 1.058 & 0.731 & 1.176 & 0.403 & 0.171 \\
+Oracle gate$^{\ddagger}$ & 1.384 & 0.968 & 1.081 & 0.774 & 1.196 & 0.444 & 0.196 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Mean over 30 training seeds; best non-reference entry in bold. $^{\dagger}$ mirrors the harm metric's own predicate (optimistic reference). $^{\ddagger}$ uses privileged labels.}
+\end{table}
