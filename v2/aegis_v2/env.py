@@ -74,7 +74,9 @@ class MicroserviceEnvV2(gym.Env):
         self.mem = init_rng.uniform(0.2, 0.5, n)
         self.lat = np.full(n, 50.0)
         self.err = np.zeros(n)
-        self.rep = np.full(n, 2.0)
+        self.rep = np.full(n, 1.0 if self.cfg.live else 2.0)
+        if self.cfg.live:                      # cluster-matched start: idle services sit at the calibrated ~0.35
+            self.cpu = np.clip(0.35 + init_rng.normal(0, 0.03, n), 0.05, 1.0); self.mem = np.clip(0.35 + init_rng.normal(0, 0.03, n), 0.05, 1.0)
         self.fault = [None] * n               # fault type or None
         self.fault_ttl = np.zeros(n, dtype=int)
         self.tau = np.zeros(n, dtype=int)     # remaining downtime of a restarted service
@@ -90,9 +92,12 @@ class MicroserviceEnvV2(gym.Env):
     # ------------------------------------------------------------------ stages 1-3
     def _stage123(self):
         n, cfg, top = self.n, self.cfg, self.topology
+        live = cfg.live
         # 1 drift (fixed number of draws per step, independent of the agent's behaviour)
         self.cpu = np.clip(self.cpu + self.rng_noise.normal(0, 0.02, n), 0.05, 1.0)
         self.mem = np.clip(self.mem + self.rng_noise.normal(0, 0.01, n), 0.05, 1.0)
+        if live:                              # idle load is mean-reverting on a cluster
+            self.cpu = np.clip(0.35 + 0.5 * (self.cpu - 0.35), 0.05, 1.0); self.mem = np.clip(0.35 + 0.5 * (self.mem - 0.35), 0.05, 1.0)
         self.tsf += 1
         # 2 fault injection: every random number is drawn unconditionally, so the schedule never depends on the agent
         u = self.rng_fault.random(3 + n)
@@ -112,12 +117,22 @@ class MicroserviceEnvV2(gym.Env):
             self.tsf = 0
         # 3 relaxation of services without an active fault, then fault effects
         for i in range(n):
-            if self.tau[i] == 0 and (self.fault[i] is None or self.fault[i] == "network_partition"):
+            if live and self.tau[i] == 0 and self.fault[i] is None:
+                self.lat[i] = 50.0                          # probes see a recovered service at once
+                self.err[i] = max(0.0, self.err[i] - 1.0 / 3.0)   # error rate is a 3-probe moving average on the cluster
+            elif self.tau[i] == 0 and (self.fault[i] is None or self.fault[i] == "network_partition"):
                 self.lat[i] = max(20.0, 0.9 * self.lat[i] + 5.0)
                 self.err[i] *= 0.85
         for i in range(n):
             f = self.fault[i]
             if f is None or self.fault_ttl[i] <= 0 or self.tau[i] > 0:
+                continue
+            if live:
+                if f == "cpu_spike": self.cpu[i] = max(self.cpu[i], 0.9)            # CPU only: no latency or errors
+                elif f == "latency_spike": self.lat[i] = 1050.0                      # probe ~1 s under a 300 ms network delay
+                elif f == "crash_loop": self.err[i] = min(1.0, self.err[i] + 1.0 / 3.0); self.lat[i] = 2000.0
+                self.fault_ttl[i] -= 1
+                if self.fault_ttl[i] <= 0: self.fault[i] = None
                 continue
             if f == "cpu_spike":
                 self.cpu[i] = min(1.0, self.cpu[i] + 0.4)
@@ -178,17 +193,24 @@ class MicroserviceEnvV2(gym.Env):
         for i in range(n):
             if self.tau[i] > 0:
                 br = top.blast_radius_ancestors(i)
-                self.lat[i], self.err[i] = 2000.0, 1.0
-                for c in top.callers(i):
-                    self.lat[c] = min(2000.0, self.lat[c] + 100.0 + 700.0 * br)
-                    self.err[c] = min(1.0, self.err[c] + 0.1 + 0.6 * br)
+                if self.cfg.live:                   # per-service health probes: the service itself is down, callers are not probed through it
+                    self.lat[i], self.err[i] = 2000.0, min(1.0, self.err[i] + 1.0 / 3.0)
+                else:
+                    self.lat[i], self.err[i] = 2000.0, 1.0
+                    for c in top.callers(i):
+                        self.lat[c] = min(2000.0, self.lat[c] + 100.0 + 700.0 * br)
+                        self.err[c] = min(1.0, self.err[c] + 0.1 + 0.6 * br)
                 self.tau[i] -= 1
                 if self.tau[i] == 0:
-                    self.lat[i], self.err[i] = 80.0, 0.0
+                    self.lat[i] = 50.0 if self.cfg.live else 80.0
+                    if not self.cfg.live: self.err[i] = 0.0
                     self.down_bad[i] = False
         # 5 agent action
         bad = bool(at in (ActionType.RESTART, ActionType.MIGRATE) and was_healthy)
-        if at == ActionType.SCALE_UP:
+        if self.cfg.live and at == ActionType.MIGRATE: at = ActionType.RESTART   # the cluster implements both as a rollout restart
+        if self.cfg.live and at in (ActionType.SCALE_UP, ActionType.SCALE_DOWN):
+            self.rep[sid] = float(np.clip(self.rep[sid] + (1.0 if at == ActionType.SCALE_UP else -1.0), 1.0, 3.0))
+        elif at == ActionType.SCALE_UP:
             self.rep[sid] = min(10.0, self.rep[sid] + 1.0)
             self.cpu[sid] = max(0.05, 0.7 * self.cpu[sid])
         elif at == ActionType.SCALE_DOWN:
@@ -197,8 +219,9 @@ class MicroserviceEnvV2(gym.Env):
         elif at == ActionType.RESTART:
             if self.fault[sid] != "network_partition":
                 self.fault[sid], self.fault_ttl[sid] = None, 0
-            self.tau[sid] = int(self.rng_action.integers(2, 4))
-            self.lat[sid], self.err[sid] = 2000.0, 1.0
+            self.tau[sid] = int(self.rng_action.integers(self.cfg.tau_lo, self.cfg.tau_hi))
+            self.lat[sid] = 2000.0
+            self.err[sid] = min(1.0, self.err[sid] + 1.0 / 3.0) if self.cfg.live else 1.0
             self.down_bad[sid] = bad
         elif at == ActionType.MIGRATE:
             self.fault[sid], self.fault_ttl[sid] = None, 0
@@ -206,7 +229,7 @@ class MicroserviceEnvV2(gym.Env):
             self.err[sid] = min(1.0, self.err[sid] + 0.1)
         churn = CHURN[at]
         # 6 cascade to direct callers
-        for j in range(n):
+        for j in range(n if not self.cfg.live else 0):
             if self.err[j] > 0.3 or self.lat[j] > 250.0:
                 for c in top.callers(j):
                     self.lat[c] = min(2000.0, self.lat[c] + 20.0)

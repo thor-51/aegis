@@ -1,0 +1,24 @@
+[
+ {
+  "availability": 0.9772727272727273,
+  "outage_share": 0.03333333333333333,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "do_nothing",
+  "train_seed": 0,
+  "episode": 0
+ },
+ {
+  "availability": 0.8454545454545455,
+  "outage_share": 0.3333333333333333,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "do_nothing",
+  "train_seed": 0,
+  "episode": 1
+ }
+]

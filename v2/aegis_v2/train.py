@@ -33,6 +33,9 @@ def _train(task):
     algo, seed, steps, n, out, extra = task
     tag = extra.get("tag", "")
     reg = SUITES[extra.get("suite", "legacy")]["train"]
+    if extra.get("tau"):
+        from dataclasses import replace
+        reg = replace(reg, tau_lo=extra["tau"][0], tau_hi=extra["tau"][1])
     graph = None
     if extra.get("graph"):
         from .graphs import get_graph
@@ -91,10 +94,11 @@ def main():
     ap.add_argument("--tag", default="", help="suffix for all model names, e.g. _k16")
     ap.add_argument("--suite", default="legacy", choices=list(SUITES), help="training fault distribution: legacy (self-expiring faults) or persistent")
     ap.add_argument("--graph", default=None, choices=[None, "online_boutique", "sock_shop"], help="train on a fixed benchmark call graph")
+    ap.add_argument("--tau", type=int, nargs=2, default=None, metavar=("LO", "HI"), help="restart downtime U{LO..HI-1} steps (suite live)")
     ap.add_argument("--cost-limit", type=float, default=1.0, help="PPO-Lagrangian cost limit per episode")
     ap.add_argument("--eta", type=float, default=0.05, help="PPO-Lagrangian multiplier step size")
     a = ap.parse_args()
-    extra = {"K": a.heads, "shared": not a.independent_trunk, "tag": a.tag, "suite": a.suite, "graph": a.graph, "cost_limit": a.cost_limit, "eta": a.eta}
+    extra = {"K": a.heads, "shared": not a.independent_trunk, "tag": a.tag, "suite": a.suite, "graph": a.graph, "tau": a.tau, "cost_limit": a.cost_limit, "eta": a.eta}
     tasks = [(al, s, a.steps, a.n, a.models, extra) for al in a.algos for s in a.seeds]
     with ProcessPoolExecutor(a.workers) as ex:
         for path, dt in ex.map(_train, tasks):
