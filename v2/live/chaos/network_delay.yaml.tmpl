@@ -1,0 +1,16 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: aegis-{{SVC}}-delay
+  namespace: {{NS}}
+  labels:
+    aegis-svc: "{{SVC}}"
+spec:
+  mode: all
+  selector:
+    namespaces: ["{{NS}}"]
+    labelSelectors:
+      app: "{{SVC}}"
+  action: delay
+  delay: {latency: "300ms"}
+  duration: "2h"

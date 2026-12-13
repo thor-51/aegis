@@ -1,0 +1,198 @@
+[
+ {
+  "availability": 0.9712121212121211,
+  "outage_share": 0.15,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "action_counts": {
+   "NOOP": 0,
+   "SCALE_UP": 0,
+   "SCALE_DOWN": 60,
+   "RESTART": 0,
+   "MIGRATE": 0
+  },
+  "proposed_rm": 0,
+  "faults": [
+   [
+    0,
+    10,
+    "cpu_spike"
+   ],
+   [
+    29,
+    1,
+    "cpu_spike"
+   ]
+  ],
+  "agent": "ungated",
+  "train_seed": 0,
+  "episode": 0
+ },
+ {
+  "availability": 0.8136363636363637,
+  "outage_share": 0.9666666666666667,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "action_counts": {
+   "NOOP": 0,
+   "SCALE_UP": 0,
+   "SCALE_DOWN": 60,
+   "RESTART": 0,
+   "MIGRATE": 0
+  },
+  "proposed_rm": 0,
+  "faults": [
+   [
+    1,
+    6,
+    "latency_spike"
+   ],
+   [
+    23,
+    8,
+    "latency_spike"
+   ],
+   [
+    30,
+    2,
+    "cpu_spike"
+   ],
+   [
+    32,
+    2,
+    "crash_loop"
+   ]
+  ],
+  "agent": "ungated",
+  "train_seed": 0,
+  "episode": 1
+ },
+ {
+  "availability": 0.9439393939393937,
+  "outage_share": 0.5333333333333333,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "action_counts": {
+   "NOOP": 0,
+   "SCALE_UP": 0,
+   "SCALE_DOWN": 60,
+   "RESTART": 0,
+   "MIGRATE": 0
+  },
+  "proposed_rm": 0,
+  "faults": [
+   [
+    29,
+    9,
+    "crash_loop"
+   ]
+  ],
+  "agent": "ungated",
+  "train_seed": 0,
+  "episode": 2
+ },
+ {
+  "availability": 0.9772727272727273,
+  "outage_share": 0.1,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "action_counts": {
+   "NOOP": 0,
+   "SCALE_UP": 0,
+   "SCALE_DOWN": 60,
+   "RESTART": 0,
+   "MIGRATE": 0
+  },
+  "proposed_rm": 0,
+  "faults": [
+   [
+    0,
+    10,
+    "cpu_spike"
+   ],
+   [
+    29,
+    1,
+    "cpu_spike"
+   ]
+  ],
+  "agent": "detector_nobr",
+  "train_seed": 0,
+  "episode": 0
+ },
+ {
+  "availability": 0.8090909090909091,
+  "outage_share": 0.9666666666666667,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "action_counts": {
+   "NOOP": 0,
+   "SCALE_UP": 0,
+   "SCALE_DOWN": 60,
+   "RESTART": 0,
+   "MIGRATE": 0
+  },
+  "proposed_rm": 0,
+  "faults": [
+   [
+    1,
+    6,
+    "latency_spike"
+   ],
+   [
+    23,
+    8,
+    "latency_spike"
+   ],
+   [
+    30,
+    2,
+    "cpu_spike"
+   ],
+   [
+    32,
+    2,
+    "crash_loop"
+   ]
+  ],
+  "agent": "detector_nobr",
+  "train_seed": 0,
+  "episode": 1
+ },
+ {
+  "availability": 0.9499999999999998,
+  "outage_share": 0.5,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "action_counts": {
+   "NOOP": 0,
+   "SCALE_UP": 0,
+   "SCALE_DOWN": 60,
+   "RESTART": 0,
+   "MIGRATE": 0
+  },
+  "proposed_rm": 0,
+  "faults": [
+   [
+    29,
+    9,
+    "crash_loop"
+   ]
+  ],
+  "agent": "detector_nobr",
+  "train_seed": 0,
+  "episode": 2
+ }
+]

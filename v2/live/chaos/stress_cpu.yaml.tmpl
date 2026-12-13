@@ -1,0 +1,16 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: aegis-{{SVC}}-cpu
+  namespace: {{NS}}
+  labels:
+    aegis-svc: "{{SVC}}"
+spec:
+  mode: all
+  selector:
+    namespaces: ["{{NS}}"]
+    labelSelectors:
+      app: "{{SVC}}"
+  stressors:
+    cpu: {workers: 2, load: 100}
+  duration: "2h"

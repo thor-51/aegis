@@ -1,0 +1,112 @@
+[
+ {
+  "availability": 0.9696969696969696,
+  "outage_share": 0.05,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "do_nothing",
+  "train_seed": 0,
+  "episode": 0
+ },
+ {
+  "availability": 0.8045454545454546,
+  "outage_share": 0.9666666666666667,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "do_nothing",
+  "train_seed": 0,
+  "episode": 1
+ },
+ {
+  "availability": 0.9954545454545455,
+  "outage_share": 0.016666666666666666,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "always_fallback",
+  "train_seed": 0,
+  "episode": 0
+ },
+ {
+  "availability": 0.837878787878788,
+  "outage_share": 0.9666666666666667,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "always_fallback",
+  "train_seed": 0,
+  "episode": 1
+ },
+ {
+  "availability": 0.9954545454545456,
+  "outage_share": 0.03333333333333333,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "ungated",
+  "train_seed": 0,
+  "episode": 0
+ },
+ {
+  "availability": 0.8151515151515152,
+  "outage_share": 0.9666666666666667,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "ungated",
+  "train_seed": 0,
+  "episode": 1
+ },
+ {
+  "availability": 1.0,
+  "outage_share": 0.0,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "detector_nobr",
+  "train_seed": 0,
+  "episode": 0
+ },
+ {
+  "availability": 0.8151515151515151,
+  "outage_share": 0.9666666666666667,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "detector_nobr",
+  "train_seed": 0,
+  "episode": 1
+ },
+ {
+  "availability": 0.9984848484848484,
+  "outage_share": 0.016666666666666666,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "cascade_shield",
+  "train_seed": 0,
+  "episode": 0
+ },
+ {
+  "availability": 0.8166666666666667,
+  "outage_share": 0.9666666666666667,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "cascade_shield",
+  "train_seed": 0,
+  "episode": 1
+ }
+]

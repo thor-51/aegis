@@ -14,6 +14,9 @@ class FaultConfig:
     hub_bias: float = 0.0      # beta: probability that the target is drawn proportional to BR
     sim_q: float = 0.0         # probability that every other service is also faulted at an injection
     fault_types: tuple = BASE_TYPES
+    live: bool = False         # cluster-matched dynamics (see env.py); off for every result in the manuscript
+    tau_lo: int = 2            # restart downtime ~ U{tau_lo, ..., tau_hi - 1} steps
+    tau_hi: int = 4
     persistent: bool = False   # True: a fault never expires by itself; only RESTART / MIGRATE removes it (network partitions: MIGRATE only)
 
 
@@ -53,8 +56,15 @@ PERSIST_REGIMES: dict[str, FaultConfig] = {
 }
 ALL_REGIMES.update(PERSIST_REGIMES)
 
+# Cluster-matched suite (live experiment only): the three fault types the chaos harness can inject, persistent until remediated.
+# Restart downtime is a placeholder until measured on the cluster (scripts/live_measure_restart.py), then pass --tau-lo/--tau-hi.
+LIVE_TYPES = ("cpu_spike", "latency_spike", "crash_loop")
+LIVE_TRAIN = FaultConfig(fault_prob=0.04, fault_types=LIVE_TYPES, persistent=True, live=True, tau_lo=3, tau_hi=7)
+ALL_REGIMES["live_train"] = LIVE_TRAIN
+
 SUITES = {
     "legacy": {"train": TRAINING, "calib": "in_distribution",
                "regimes": ["in_distribution", "high_rate", "long_faults", "novel_fault", "simultaneous", "hub_targeted", "worst_case"]},
     "persistent": {"train": PTRAIN, "calib": "persist_in_distribution", "regimes": list(PERSIST_REGIMES)},
+    "live": {"train": LIVE_TRAIN, "calib": "live_train", "regimes": ["live_train"]},
 }

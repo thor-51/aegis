@@ -1,0 +1,13 @@
+[
+ {
+  "availability": 0.993939393939394,
+  "outage_share": 0.06666666666666667,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 0.0,
+  "override_rate": 0.0,
+  "agent": "do_nothing",
+  "train_seed": 0,
+  "episode": 0
+ }
+]

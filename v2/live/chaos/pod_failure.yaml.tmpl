@@ -1,0 +1,15 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: aegis-{{SVC}}-podfail
+  namespace: {{NS}}
+  labels:
+    aegis-svc: "{{SVC}}"
+spec:
+  mode: all
+  selector:
+    namespaces: ["{{NS}}"]
+    labelSelectors:
+      app: "{{SVC}}"
+  action: pod-failure
+  duration: "2h"
