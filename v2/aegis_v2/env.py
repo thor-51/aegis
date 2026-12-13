@@ -129,7 +129,7 @@ class MicroserviceEnvV2(gym.Env):
                 continue
             if live:
                 if f == "cpu_spike": self.cpu[i] = max(self.cpu[i], 0.9)            # CPU only: no latency or errors
-                elif f == "latency_spike": self.lat[i] = 1050.0                      # probe ~1 s under a 300 ms network delay
+                elif f == "latency_spike": self.lat[i] = float(np.clip(920.0 + self.rng_noise.normal(0, 40.0), 700.0, 1100.0))   # measured on the cluster: probe-latency feature ~0.9-0.96 under the 300 ms delay
                 elif f == "crash_loop": self.err[i] = min(1.0, self.err[i] + 1.0 / 3.0); self.lat[i] = 2000.0
                 self.fault_ttl[i] -= 1
                 if self.fault_ttl[i] <= 0: self.fault[i] = None

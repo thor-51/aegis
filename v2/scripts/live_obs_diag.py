@@ -25,7 +25,7 @@ try:
         if t == 3: be.inject(f, a.fault); tsf = 0
         t0 = time.time(); obs = to_obs(*obs_t, tsf); tsf += 1
         act = int(ag.act(obs)); v, ty = divmod(act, N_ACTION_TYPES)
-        print(f"t={t:2d} faulty[{fmt(obs, f)}] healthy[{fmt(obs, h)}] tsf={obs[-1]:.2f} -> {NAMES[ty]} {NAMES[v] if v < N else v}", flush=True)
+        print(f"t={t:2d} faulty[{fmt(obs, f)}] healthy[{fmt(obs, h)}] tsf={obs[-1]:.2f} -> {names[ty]} {NAMES[v]}", flush=True)
         time.sleep(max(0.0, (a.step_seconds if a.backend == 'kube' else 0) - (time.time() - t0))); obs_t = be.observe()
 finally:
     be.cleanup()
