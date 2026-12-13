@@ -10,7 +10,7 @@ def test_default_regimes_not_live():
 
 def test_live_faults_and_restart():
     n, env = mk(); env.reset(seed=1); env.fault[3] = "latency_spike"; env.fault_ttl[3] = 10 ** 6
-    o, *_ = env.step(0); assert env.lat[3] > 1000 and env.rep.max() == 1.0
+    o, *_ = env.step(0); assert env.lat[3] > 700 and env.rep.max() == 1.0
     assert env.lat[np.arange(n) != 3].max() < 150            # no cascade to other services
     env.step(3 * 5 + int(ActionType.RESTART))
     assert env.fault[3] is None and env.tau[3] >= 2

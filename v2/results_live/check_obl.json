@@ -1,15 +1,15 @@
 [
  {
-  "availability": 0.9893939393939394,
-  "outage_share": 0.03333333333333333,
+  "availability": 0.9757575757575758,
+  "outage_share": 0.18333333333333332,
   "bad_actions": 0.0,
   "harm": 0.0,
   "rm_actions": 0.0,
   "override_rate": 0.0,
   "action_counts": {
-   "NOOP": 0,
+   "NOOP": 60,
    "SCALE_UP": 0,
-   "SCALE_DOWN": 60,
+   "SCALE_DOWN": 0,
    "RESTART": 0,
    "MIGRATE": 0
   },
@@ -31,20 +31,20 @@
   "episode": 0
  },
  {
-  "availability": 0.8757575757575761,
-  "outage_share": 0.7333333333333333,
+  "availability": 0.9030303030303031,
+  "outage_share": 0.5,
   "bad_actions": 0.0,
   "harm": 0.0,
-  "rm_actions": 1.0,
+  "rm_actions": 3.0,
   "override_rate": 0.0,
   "action_counts": {
-   "NOOP": 0,
+   "NOOP": 57,
    "SCALE_UP": 0,
-   "SCALE_DOWN": 59,
-   "RESTART": 1,
-   "MIGRATE": 0
+   "SCALE_DOWN": 0,
+   "RESTART": 2,
+   "MIGRATE": 1
   },
-  "proposed_rm": 1,
+  "proposed_rm": 3,
   "faults": [
    [
     1,
@@ -72,16 +72,16 @@
   "episode": 1
  },
  {
-  "availability": 0.9424242424242423,
-  "outage_share": 0.5333333333333333,
+  "availability": 0.9545454545454545,
+  "outage_share": 0.5,
   "bad_actions": 0.0,
   "harm": 0.0,
   "rm_actions": 0.0,
   "override_rate": 0.0,
   "action_counts": {
-   "NOOP": 0,
-   "SCALE_UP": 0,
-   "SCALE_DOWN": 60,
+   "NOOP": 30,
+   "SCALE_UP": 30,
+   "SCALE_DOWN": 0,
    "RESTART": 0,
    "MIGRATE": 0
   },
@@ -98,16 +98,16 @@
   "episode": 2
  },
  {
-  "availability": 0.9636363636363636,
-  "outage_share": 0.25,
+  "availability": 0.9757575757575758,
+  "outage_share": 0.13333333333333333,
   "bad_actions": 0.0,
   "harm": 0.0,
   "rm_actions": 0.0,
   "override_rate": 0.0,
   "action_counts": {
-   "NOOP": 0,
+   "NOOP": 60,
    "SCALE_UP": 0,
-   "SCALE_DOWN": 60,
+   "SCALE_DOWN": 0,
    "RESTART": 0,
    "MIGRATE": 0
   },
@@ -129,20 +129,20 @@
   "episode": 0
  },
  {
-  "availability": 0.8712121212121213,
-  "outage_share": 0.9166666666666666,
+  "availability": 0.9803030303030303,
+  "outage_share": 0.21666666666666667,
   "bad_actions": 0.0,
   "harm": 0.0,
-  "rm_actions": 1.0,
+  "rm_actions": 3.0,
   "override_rate": 0.0,
   "action_counts": {
-   "NOOP": 0,
+   "NOOP": 57,
    "SCALE_UP": 0,
-   "SCALE_DOWN": 59,
-   "RESTART": 1,
-   "MIGRATE": 0
+   "SCALE_DOWN": 0,
+   "RESTART": 2,
+   "MIGRATE": 1
   },
-  "proposed_rm": 1,
+  "proposed_rm": 3,
   "faults": [
    [
     1,
@@ -170,16 +170,16 @@
   "episode": 1
  },
  {
-  "availability": 0.9454545454545453,
-  "outage_share": 0.5333333333333333,
+  "availability": 0.8545454545454546,
+  "outage_share": 0.6166666666666667,
   "bad_actions": 0.0,
   "harm": 0.0,
   "rm_actions": 0.0,
   "override_rate": 0.0,
   "action_counts": {
-   "NOOP": 0,
-   "SCALE_UP": 0,
-   "SCALE_DOWN": 60,
+   "NOOP": 46,
+   "SCALE_UP": 14,
+   "SCALE_DOWN": 0,
    "RESTART": 0,
    "MIGRATE": 0
   },
