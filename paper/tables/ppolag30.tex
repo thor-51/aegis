@@ -1,0 +1,26 @@
+\begin{table}[t]\centering
+\caption{PPO-Lagrangian on all 30 seeds: default configuration against the configuration chosen on validation episodes (cost limit 16, step size 0.02).}\label{tab:ppolag30}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Agent & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
+\midrule
+\multicolumn{8}{l}{\emph{Availability}} \\
+\quad Do-nothing & 0.781 & 0.620 & 0.734 & 0.588 & 0.691 & 0.483 & 0.411 \\
+\quad PPO-Lag., default (1 / 0.05) & 0.781 & 0.621 & 0.734 & 0.590 & 0.691 & 0.484 & 0.410 \\
+\quad PPO-Lag., tuned (16 / 0.02) & 0.831 & 0.681 & 0.733 & 0.624 & 0.765 & 0.527 & 0.443 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Reward per step}} \\
+\quad Do-nothing & 1.284 & 0.801 & 1.142 & 0.703 & 1.012 & 0.390 & 0.174 \\
+\quad PPO-Lag., default (1 / 0.05) & 1.266 & 0.756 & 1.046 & 0.619 & 0.984 & 0.260 & -0.039 \\
+\quad PPO-Lag., tuned (16 / 0.02) & 1.372 & 0.825 & 0.902 & 0.615 & 1.151 & 0.243 & -0.060 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Harm per episode}} \\
+\quad Do-nothing & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\quad PPO-Lag., default (1 / 0.05) & 0.39 & 1.36 & 4.40 & 2.86 & 0.87 & 6.45 & 9.23 \\
+\quad PPO-Lag., tuned (16 / 0.02) & 1.87 & 4.69 & 9.01 & 6.19 & 2.92 & 12.17 & 13.74 \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\end{table}

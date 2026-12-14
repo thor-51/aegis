@@ -4,14 +4,15 @@ import json, sys, re, glob
 from pathlib import Path
 import numpy as np
 R3, LEG, LAD, OUT = Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4]); OUT.mkdir(parents=True, exist_ok=True)
-S = json.load(open(R3 / "main_summary.json")); U = json.load(open(R3 / "uncertainty_analysis.json"))["summary"]
+S = json.load(open(R3 / "main_summary_tuned.json")); U = json.load(open(R3 / "uncertainty_analysis.json"))["summary"]
 C = json.load(open(R3 / "control_rm_gate.json"))["summary"]; M = json.load(open(R3 / "matched_rate.json"))["summary"]
 P = json.load(open(R3 / "ppo_lag_tuning.json")); L = json.load(open(LEG))
+RG = json.load(open(R3 / "review_gates.json"))["per_seed"]; EQR = json.load(open(R3 / "review" / "equivalence_review.json")); EQC = json.load(open(R3 / "review" / "equivalence_control.json"))
 REG = {"persist_in_distribution": "In-dist.", "persist_high_rate": "High rate", "persist_novel_fault": "Novel", "persist_simultaneous": "Simult.",
        "persist_hub_targeted": "Hub", "persist_combined": "Combined", "persist_worst": "Worst"}
 LREG = {"in_distribution": "In-dist.", "high_rate": "High rate", "long_faults": "Long", "novel_fault": "Novel", "simultaneous": "Simult.", "hub_targeted": "Hub", "worst_case": "Worst"}
 NAME = {"always_noop": "Do-nothing", "always_fallback": "Always-fallback", "dqn": "DQN", "dqn_penalty": "DQN-Penalty", "ppo": "PPO", "ppo_lag": "PPO-Lagrangian",
-        "bootstrap": "Ensemble (ungated)", "aegis_full": "Uncertainty gate", "detector_gate": "Detector gate (with BR)", "detector_nobr": "Detector gate (no BR)",
+        "bootstrap": "Ensemble (ungated)", "aegis_full": "Uncertainty gate (with BR)", "aegis_no_graph": "Uncertainty gate (no BR)", "detector_gate": "Detector gate (with BR)", "detector_nobr": "Detector gate (no BR)",
         "cascade_shield": "Cascade shield$^{\\dagger}$", "oracle_gate": "Oracle gate$^{\\ddagger}$", "br_only": "BR-only gate"}
 REFS = {"cascade_shield", "oracle_gate"}
 def wr(name, txt): (OUT / name).write_text(txt)
@@ -23,7 +24,7 @@ def tab(cap, label, head, rows, cols, size="\\footnotesize", note=None):
 def cell(c, dec, ci=False):
     if ci and "lo" in c and c["hi"] - c["lo"] > 1e-12: return f"{c['mean']:.{dec}f}\\,{{\\scriptsize[{c['lo']:.{dec}f}, {c['hi']:.{dec}f}]}}"
     return f"{c['mean']:.{dec}f}"
-AG = ["always_noop", "always_fallback", "dqn", "dqn_penalty", "ppo", "ppo_lag", "bootstrap", "aegis_full", "detector_gate", "detector_nobr", "cascade_shield", "oracle_gate"]
+AG = ["always_noop", "always_fallback", "dqn", "dqn_penalty", "ppo", "ppo_lag", "bootstrap", "aegis_full", "aegis_no_graph", "detector_gate", "detector_nobr", "cascade_shield", "oracle_gate"]
 regs = list(REG); hdr = "Agent & " + " & ".join(REG[r] for r in regs)
 def metric_table(m, dec, cap, label, ci, lower):
     rows = []
@@ -49,7 +50,7 @@ def pr(key, kind):
         else: v = f"{x['mean_x'] - x['mean_y']:+.3f}"
         out.append(f"{v}{sig(x['holm_p'])}\\,({x['holm_p']:.3f})".replace("(0.000)", "($<$.001)"))
     return out
-PAIRS = [("bootstrap vs always_noop", "Ensemble vs do-nothing"), ("ppo vs always_noop", None), ("aegis_full vs bootstrap", "Uncertainty gate vs ungated"),
+PAIRS = [("bootstrap vs always_noop", "Ensemble vs do-nothing"), ("ppo vs always_noop", None), ("aegis_full vs bootstrap", "Uncertainty gate (with BR) vs ungated"), ("aegis_no_graph vs bootstrap", "Uncertainty gate (no BR) vs ungated"),
          ("detector_gate vs bootstrap", "Detector gate (with BR) vs ungated"), ("detector_nobr vs bootstrap", "Detector gate (no BR) vs ungated"), ("bootstrap vs dqn", "Ensemble vs DQN")]
 rows = []
 for key, nm in PAIRS:
@@ -84,21 +85,53 @@ for key, nm in (("detector_noop vs rm_random_noop", "Detector $\\to$ NOOP vs ran
         rows.append(f"\\quad {mn} & " + " & ".join((f"{rr[r]['mean_x']-rr[r]['mean_y']:+.{dec}f}{sig(rr[r]['holm_p'])}\\,({rr[r]['holm_p']:.3f})").replace("(0.000)", "($<$.001)") for r in regs) + " \\\\")
     rows.append("\\addlinespace")
 wr("control_p.tex", tab("Paired differences for the controlled comparison (first minus second agent; Holm-adjusted $p$ in parentheses over seven regimes; $^{*}$: $p<0.05$).", "tab:controlp", "Comparison & " + " & ".join(REG[r] for r in regs), rows, len(regs), "\\scriptsize"))
-# ---- tuned rate study
+# ---- tuned rate study, with restart/migrate-only random controls (review_gates.json)
+def rgm(reg, g, m): return float(np.mean([RG[sd][reg][g][m] for sd in RG]))
 rows = []
-for r in ("persist_in_distribution", "persist_high_rate", "persist_hub_targeted", "persist_combined"):
-    for g, gn in (("uncertainty", "Uncertainty score"), ("detector", "Detector score")):
-        t = M[r][f"{g}@tuned_vs_ungated"]
-        rows.append(f"{REG[r]} & {gn} & {t['harm']['ungated']:.2f} & {t['harm']['gate']:.2f} & {t['availability']['ungated']:.3f} & {t['availability']['gate']:.3f} & {t['reward_per_step']['ungated']:.3f} & {t['reward_per_step']['gate']:.3f} \\\\")
+for r in regs:
+    for g, gn in (("unc_tuned", "Unc. score"), ("unc_tuned_rm", "Unc. score, RM only"), ("det_tuned", "Detector score")):
+        cs = []
+        for m, dec in (("harm", 2), ("availability", 3), ("reward_per_step", 3)):
+            cs += [f"{rgm(r, 'ungated', m):.{dec}f}", f"{rgm(r, g, m):.{dec}f}", f"{rgm(r, 'rr_' + g, m):.{dec}f}"]
+        rows.append(f"{REG[r] if g == 'unc_tuned' else ''} & {gn} & " + " & ".join(cs) + " \\\\")
+    rows.append("\\addlinespace")
 cnt = M["chosen_rate_counts"]
-wr("tuned.tex", tab("Gates whose override rate is chosen on validation seeds (30 seeds; ungated $\\to$ gated). Each gate fires on the top-scoring fraction of steps, chosen from $\\{0, 2, 5, 10, 20\\}\\%$ by validation reward.", "tab:tuned",
-   "Regime & Score & \\multicolumn{2}{c}{Harm} & \\multicolumn{2}{c}{Availability} & \\multicolumn{2}{c}{Reward}", rows, 7, note="Chosen rate counts over seeds (none/2/5/10/20\\%): uncertainty " + "/".join(str(cnt['uncertainty'][k]) for k in ("None", "0.02", "0.05", "0.1", "0.2")) + "; detector " + "/".join(str(cnt['detector'][k]) for k in ("None", "0.02", "0.05", "0.1", "0.2")) + "."))
+wr("tuned.tex", tab("Gates whose override rate is chosen on validation seeds, against the ungated ensemble and a random gate that fires only on RESTART/MIGRATE proposals at the same share of them (30 seeds). For each metric: ungated / gate / random control. The uncertainty score is also shown restricted to RESTART/MIGRATE proposals.", "tab:tuned",
+   "Regime & Gate & \\multicolumn{3}{c}{Harm} & \\multicolumn{3}{c}{Availability} & \\multicolumn{3}{c}{Reward}", rows, 10, "\\scriptsize", note="Rate chosen per seed from $\\{0, 2, 5, 10, 20\\}\\%$ of calibration steps by validation reward; counts over seeds (none/2/5/10/20\\%): uncertainty " + "/".join(str(cnt['uncertainty'][k]) for k in ("None", "0.02", "0.05", "0.1", "0.2")) + "; detector " + "/".join(str(cnt['detector'][k]) for k in ("None", "0.02", "0.05", "0.1", "0.2")) + ". The uncertainty score fires on any step (replacing the action by the fallback); the control cannot reproduce changes on non-restart steps."))
+# ---- confidence intervals and equivalence
+def eqrow(E, key, regime_keys):
+    out = []
+    for r in regime_keys:
+        cs = []
+        for m, dec in (("harm", 2), ("availability", 3), ("reward_per_step", 3)):
+            c = [x for x in E[key][m] if x["regime"] == r][0]
+            mark = "$\\equiv$" if c["verdict"] == "equivalent" else ("$^{*}$" if c["verdict"] == "different" else "")
+            cs.append(f"{c['mean']:+.{dec}f}\\,{{\\tiny[{c['lo95']:+.{dec}f}, {c['hi95']:+.{dec}f}]}}{mark}")
+        out.append(f"{REG[r]} & " + " & ".join(cs) + " \\\\")
+    return out
+def eqtab(E, items, cap, lab):
+    rows = []
+    for key, nm in items:
+        rows.append("\\multicolumn{4}{l}{\\emph{" + nm + "}} \\\\"); rows += eqrow(E, key, regs); rows.append("\\addlinespace")
+    return tab(cap, lab, "Regime & $\\Delta$ harm & $\\Delta$ availability & $\\Delta$ reward/step", rows, 3, "\\scriptsize",
+        note="Mean paired difference over 30 seeds (first minus second) with 95\\% bootstrap interval over seeds; intervals are not adjusted for multiplicity. $^{*}$: the interval excludes 0. $\\equiv$: equivalent within the margin ($\\pm0.25$ harm, $\\pm0.005$ availability, $\\pm0.02$ reward; two one-sided tests, Holm-adjusted over regimes, $p<0.05$). No mark: no detectable difference, and equivalence within the margin not shown.")
+wr("equiv_control.tex", eqtab(EQC, [("detector_nobr - rm_random_fallback", "Detector $\\to$ fallback minus random $\\to$ fallback"), ("detector_noop - rm_random_noop", "Detector $\\to$ NOOP minus random $\\to$ NOOP")],
+   "Detector gate minus a random gate that fires only on RESTART/MIGRATE proposals at the same override rate: paired differences with confidence intervals and equivalence verdicts.", "tab:equivc"))
+wr("equiv_unc.tex", eqtab(EQR, [("det_tuned - rr_det_tuned", "Detector at tuned rate minus matched RM-only random"), ("unc_nobr_rm - rr_unc_nobr_rm", "Uncertainty gate (no BR, RM only) minus matched RM-only random"),
+   ("unc_tuned_rm - rr_unc_tuned_rm", "Uncertainty score at tuned rate (RM only) minus matched RM-only random")],
+   "Tuned-rate detector gate and uncertainty gates minus matched restart/migrate-only random gates (same fallback): paired differences, confidence intervals and equivalence verdicts.", "tab:equivu"))
 # ---- PPO-Lag tuning
 def cfg(t):
     if t.startswith("(default"): return "1 / 0.05 (default)"
     m = re.match(r"_c([\d.]+)_e([\d.]+)", t); return f"{float(m.group(1)):g} / {m.group(2)}"
 rows = [f"{cfg(r[0])} & {r[2]:.3f} & {r[3]:.3f} & {r[4]:.2f} & {r[5]:.3f} \\\\" for r in P["rows"]]
 wr("ppolag.tex", tab("PPO-Lagrangian tuning (10 seeds, average over four regimes). The configuration is selected on validation reward only.", "tab:ppolag", "Cost limit / step size & Val. reward & Test reward & Test harm & Test avail.", rows, 4, note="Selected on validation: " + cfg(P["chosen"]) + "."))
+rows = []
+for m, nm, dec in (("availability", "Availability", 3), ("reward_per_step", "Reward per step", 3), ("harm", "Harm per episode", 2)):
+    rows.append(f"\\multicolumn{{{len(regs)+1}}}{{l}}{{\\emph{{{nm}}}}} \\\\")
+    for a_, an in (("always_noop", "Do-nothing"), ("ppo_lag_default", "PPO-Lag., default (1 / 0.05)"), ("ppo_lag", "PPO-Lag., tuned (16 / 0.02)")): rows.append(f"\\quad {an} & " + " & ".join(f"{S['cells'][r][a_][m]['mean']:.{dec}f}" for r in regs) + " \\\\")
+    rows.append("\\addlinespace")
+wr("ppolag30.tex", tab("PPO-Lagrangian on all 30 seeds: default configuration against the configuration chosen on validation episodes (cost limit 16, step size 0.02).", "tab:ppolag30", hdr, rows, len(regs), "\\scriptsize"))
 # ---- sensitivity
 SV = [("k2", "$K{=}2$ heads"), ("k4", "$K{=}4$ heads"), ("k16", "$K{=}16$ heads"), ("indep_trunk", "Independent trunks"), ("steps250k", "250k training steps"), ("n20", "$N{=}20$ services"), ("n50", "$N{=}50$ services"),
       ("crit_traffic_weighted", "Traffic-weighted criticality"), ("crit_pagerank", "PageRank criticality"), ("online_boutique", "Online Boutique graph"), ("sock_shop", "Sock Shop graph")]

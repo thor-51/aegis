@@ -17,23 +17,23 @@
 \author*[1]{\fnm{Aryan} \sur{Vatsal}}\email{aryan.vatsal2023@vitstudent.ac.in}
 \author*[1]{\fnm{Sayan} \sur{Sikder}}\email{sayan.sikder@vit.ac.in}
 \affil[1]{\orgdiv{School of Computer Science and Engineering}, \orgname{Vellore Institute of Technology}, \orgaddress{\city{Vellore}, \postcode{632014}, \state{Tamil Nadu}, \country{India}}}
-\abstract{Reinforcement-learning (RL) controllers for microservice self-healing can themselves cause outages when they restart or migrate a healthy service, and the harm grows with the number of services that depend on it. A runtime gate that overrides risky actions is only as good as its trigger. We evaluate two triggers, the disagreement of a bootstrapped Q-ensemble and a supervised bad-action detector, in a graph-cascading simulator (30 training seeds per condition, bootstrap intervals, Holm-corrected tests). Because harm is a proxy we define, we report availability and reward beside it and add two controls rarely used in gate evaluations: a do-nothing agent, and random gates restricted to the action class the gate can override. (1) When faults expire on their own, do-nothing has a higher mean reward than every learned agent in all seven regimes. (2) When faults persist, the ensemble beats do-nothing on availability in six of seven regimes (by 0.023--0.061) but on reward in only three. (3) Ensemble uncertainty does not predict bad actions (area under the ROC curve 0.43--0.57, all intervals contain 0.5), and its gate lowers reward. (4) A detector gate lowers harm by 19--48\% in four regimes, but a random gate that fires only on restart and migrate proposals at the same rate performs the same, because 52--82\% of the ensemble's restart and migrate proposals are bad. A small live-cluster pilot (six episodes per agent, one trained policy) finds no measurable difference between agents and no bad actions for a gate to remove.}
+\abstract{Reinforcement-learning (RL) controllers for microservice self-healing can cause outages when they restart or migrate a healthy service, and the damage grows with the number of dependent services. A runtime gate that overrides risky actions is only as good as its trigger. We evaluate two triggers, the disagreement of a bootstrapped Q-ensemble and a supervised bad-action detector, in a graph-cascading simulator (30 training seeds, Holm-corrected tests). We report availability and reward beside our harm proxy and add a do-nothing agent and random gates restricted to restart and migrate proposals, with confidence intervals and equivalence tests. (1) With self-expiring faults, do-nothing has a higher mean reward than every learned agent in all seven regimes. (2) With persistent faults, the ensemble beats do-nothing on availability in six of seven regimes (by 0.023--0.061) but on reward in only three; a tuned PPO-Lagrangian agent behaves similarly. (3) Ensemble uncertainty does not predict bad actions (AUROC 0.43--0.57, all intervals contain 0.5). Its blast-radius-conditioned gate lowers reward; without that condition, or at a tuned rate, it lowers harm against the ungated ensemble, yet a random restart/migrate-only gate at the same override share gives higher reward in six of seven regimes. (4) A detector gate lowers harm by 19--48\% in four regimes, but a matched random gate does so within confidence intervals; at a tuned rate the detector beats random in two of seven regimes. This is because 52--82\% of the ensemble's restart and migrate proposals are bad. A live-cluster pilot finds no measurable difference between agents.}
 \keywords{reinforcement learning, microservices, self-healing, runtime safety, uncertainty estimation, negative results}
 \maketitle
 \section{Introduction}
 Container orchestrators already restart, reschedule and scale services using fixed rules \cite{r1,r2,r3}, and RL has been proposed to replace those rules with policies that adapt to workload and failure patterns \cite{r4,r5,r6,r7,r8}. Remediation is itself a source of outages: restarting or migrating a service that is not at fault removes capacity, and doing so to a service that many others call disturbs all of its callers. A policy trained under one failure distribution may take such actions when conditions change \cite{r9}.
 
-A natural remedy is a runtime gate between the policy and the cluster that substitutes a conservative action when the proposed one looks risky. Whether a gate helps depends on its trigger, and on what it is compared with. We study both in a simulator in which a bad restart causes physical downtime that cascades to callers in proportion to the target's blast radius (BR), the fraction of services that transitively depend on it. The triggers are (i) the disagreement of a bootstrapped Q-ensemble \cite{r10}, the design of the original AEGIS gate, and (ii) a supervised classifier of bad actions trained on labelled outcomes.
+A natural remedy is a runtime gate between the policy and the cluster that substitutes a conservative action when the proposed one looks risky. Whether a gate helps depends on its trigger, and on what it is compared with. We study both in a simulator in which a bad restart causes physical downtime that cascades to callers in proportion to the target's blast radius (BR), the fraction of services that transitively depend on it. The triggers are (i) the disagreement of a bootstrapped Q-ensemble \cite{r10} and (ii) a supervised classifier of bad actions trained on labelled outcomes.
 
-Our main message is methodological and, for the original design, negative. A gate can look effective against an ungated policy while adding nothing over a trivial control. We therefore report every gate against three references that safety claims often omit: an agent that does nothing, a random gate that overrides only the action class the gate can override (restart and migrate), and a privileged oracle. Single-seed results are unreliable in deep RL \cite{r11,r12,r13}, so every comparison uses 30 independently trained seeds.
+Our main message is methodological and, for the uncertainty trigger, negative. A gate can look effective against an ungated policy while adding nothing over a trivial control. We therefore report every gate against three references that safety claims often omit: an agent that does nothing, a random gate that overrides only the action class the gate can override (restart and migrate), and a privileged oracle. Single-seed results are unreliable in deep RL \cite{r11,r12,r13}, so every comparison uses 30 independently trained seeds.
 
 \paragraph{Scope of the evidence.} All results come from a simulator and a harm metric written by the authors; harm is a proxy for lost service time, not a measured outage. We report availability, outage share and reward as co-primary outcomes, state where a baseline or label shares the harm definition, and add only a small live-cluster pilot whose noise is as large as the differences it measures (Section~\ref{sec:live}).
 
 \subsection{Contributions}
 \begin{enumerate}
 \item \textbf{A do-nothing baseline changes the conclusion.} With faults that expire on their own, no learned agent exceeds do-nothing on reward in any regime (Section~\ref{sec:legacy}). We then build a persistent-fault suite in which acting has measurable value, and show that learned agents beat do-nothing on availability but not consistently on reward (Section~\ref{sec:main}).
-\item \textbf{A negative result on the uncertainty trigger.} Ensemble disagreement is close to chance at predicting bad actions and at detecting shifted regimes (OOD AUROC 0.50--0.71), and the uncertainty gate is worse than the ungated ensemble on reward (Sections~\ref{sec:informative}--\ref{sec:gate}).
-\item \textbf{A matched control that removes the apparent benefit of a supervised detector.} The detector gate lowers harm by up to 48\% against the ungated ensemble, yet is statistically indistinguishable from a random gate that overrides the same share of restart and migrate proposals (Section~\ref{sec:control}).
+\item \textbf{A negative result on the uncertainty trigger.} Ensemble disagreement is close to chance at predicting bad actions and at detecting shifted regimes (OOD AUROC 0.50--0.71). The blast-radius-conditioned uncertainty gate lowers reward against the ungated ensemble, and gates on the uncertainty score without that condition or at a tuned rate do worse than a random restart/migrate-only gate at the same override share on reward in six of seven regimes (Sections~\ref{sec:informative}--\ref{sec:ppolag}).
+\item \textbf{A matched control that removes most of the apparent benefit of a supervised detector.} The detector gate lowers harm by up to 48\% against the ungated ensemble, yet no difference from a random gate that overrides the same share of restart and migrate proposals is detectable at its fixed threshold; at a validation-tuned rate it is better than the random gate in two of seven regimes and no better in the rest (Sections~\ref{sec:control} and~\ref{sec:ppolag}).
 \item \textbf{A benchmark and protocol} with disjoint calibration, validation and test environments, seed-level statistics, matched-rate comparisons and sensitivity analyses over ensemble design, graph size, criticality definition and two benchmark call graphs (Sections~\ref{sec:bench} and~\ref{sec:sens}).
 \end{enumerate}
 
@@ -45,7 +45,7 @@ Our main message is methodological and, for the original design, negative. A gat
 
 \paragraph{Uncertainty in deep RL.} Bootstrapped DQN trains several Q-heads on masked data \cite{r10}; randomised priors \cite{r31}, deep ensembles \cite{r32} and dropout \cite{r33} are alternatives, ensemble diversity matters in offline RL \cite{r34,r35}, and uncertainty has been used for collision avoidance \cite{r36,r37}, risk estimation \cite{r38}, pessimism \cite{r39} and reviewed in \cite{r55}. How well disagreement ranks errors under shift is an empirical question \cite{r40,r41}; our RQ2 tests it in this setting and finds the signal weak.
 
-\paragraph{Recent AIOps and evaluation practice.} Surveys of AIOps for failure management in the era of large language models \cite{r61} and of auto-scaling for microservices \cite{r62} show that learned remediation and scaling are now studied widely, and AIOpsLab \cite{r63} provides fault-injection environments for testing agents that detect, localise and mitigate faults on microservice applications. AWARE \cite{r64} applies RL to workload autoscaling in production cloud systems. Closest to our argument is the re-evaluation of learned service orchestration by Khilji et al.\ \cite{r65}, who find that many apparent advantages of learned controllers come from weak comparators and evaluation choices. We reach a compatible conclusion for a runtime gate in a restricted setting: the comparator that matters is a do-nothing agent and an override-matched random gate. We are not aware of prior work that evaluates a learned runtime gate for remediation actions against such controls.
+\paragraph{Recent AIOps and evaluation practice.} Surveys of AIOps for failure management in the era of large language models \cite{r61} and of auto-scaling for microservices \cite{r62} show that learned remediation and scaling are now studied widely, and AIOpsLab \cite{r63} provides fault-injection environments for testing agents that detect, localise and mitigate faults on microservice applications. AWARE \cite{r64} applies RL to workload autoscaling in production cloud systems. Closest to our argument is the re-evaluation of three influential RL orchestration systems by Khilji et al.\ \cite{r65}, who report that outcomes often reflect comparator collapse, artefact limitations or evaluation choices, and argue for production-grade comparators. We reach a compatible conclusion for a runtime gate in a restricted setting: the comparator that matters is a do-nothing agent and an override-matched random gate. We are not aware of prior work that evaluates a learned runtime gate for remediation actions against such controls.
 
 \paragraph{Microservice management.} RL has been applied to autoscaling and resource management \cite{r4,r5,r6,r7,r8,r42}. Related work on performance debugging and root-cause analysis \cite{r43,r44,r45,r46,r47,r53,r56} and chaos engineering \cite{r48} supplies the failure models and labelling practice that a detector-based gate would rely on in a real cluster. Our simulator models none of these systems in detail; it isolates one mechanism, the cascading cost of a bad restart.
 
@@ -74,21 +74,22 @@ All learners are trained on the training distribution of their suite with a new 
 \subsection{Gates}\label{sec:gates}
 A gate replaces the proposed action by the fallback (or, in controls, by NOOP) when its trigger fires.
 \begin{itemize}
-\item \textbf{Uncertainty gate (original AEGIS).} $u(s)=0.5\,d(s)+0.5\,s_{\mathrm{norm}}(s)$, where $d$ is the fraction of heads whose greedy action differs from the ensemble's (with all NOOP actions canonicalised to one), and $s_{\mathrm{norm}}$ is the head-to-head standard deviation of $Q(s,a)$ divided by the Q-range. The manuscript's definition capped the range at 1, which saturates whenever Q-values exceed 1; the persistent suite uses the uncapped range (floored at 1), and Section~\ref{sec:informative} reports each component. The gate fires when $u>\theta_u$ (the 85th percentile of $u$ on calibration episodes, per seed) and $\BR>0.5$.
+\item \textbf{Uncertainty gate.} $u(s)=0.5\,d(s)+0.5\,s_{\mathrm{norm}}(s)$, where $d$ is the fraction of heads whose greedy action differs from the ensemble's (with all NOOP actions canonicalised to one), and $s_{\mathrm{norm}}$ is the head-to-head standard deviation of $Q(s,a)$ divided by the Q-range. A range capped at 1 saturates whenever Q-values exceed 1, so the persistent suite uses the uncapped range (floored at 1); Section~\ref{sec:informative} reports each component. The gate fires when $u>\theta_u$, the 85th percentile of $u$ on calibration episodes (per seed). We report it with the additional condition $\BR>0.5$ on the proposed target (``with BR'') and without it (``no BR''). Both forms act on any step: when the gate fires, the fallback agent chooses the action, which need not be a restart. We also report each score thresholded at a rate fixed in advance (below).
 \item \textbf{Detector gate.} A histogram gradient-boosting classifier \cite{r57} (200 iterations) predicts whether a proposed RESTART/MIGRATE would be bad from the target's telemetry and aggregate telemetry features. It is trained on 150 episodes of simulator rollouts per seed with labels from the simulator's privileged state (random, rule-based and ensemble behaviour); in a real cluster these labels would need incident annotation or fault injection. We report it with the BR condition (``with BR'') and without it (``no BR''). The threshold is 0.5.
-\item \textbf{Observation shields.} A local shield blocks a restart of a service whose own symptoms are normal; a cascade shield also accounts for faulty dependencies. The cascade shield reproduces the predicate that defines a bad action and is an optimistic reference, not a fair baseline. An \textbf{oracle} gate fires exactly on bad proposals (privileged).
-\item \textbf{Controls (Section~\ref{sec:control}).} Random gates that fire with probability $q$ only on RESTART/MIGRATE proposals, with $q$ set so that the realised override rate equals that of the detector gate.
+\item \textbf{Observation shields.} A local shield blocks a restart of a service whose own symptoms are normal; a cascade shield also accounts for faulty dependencies. The cascade shield is not a learned agent: it reads the call graph, which the learned policies never observe, and its rule mirrors the predicate that defines a bad action, so it is a graph-informed, optimistic reference rather than a fair baseline (we do not call it privileged because it uses only telemetry and the graph, not fault labels). An \textbf{oracle} gate fires exactly on bad proposals (privileged).
+\item \textbf{Rate-tuned gates.} Each score (the uncertainty $u$ and the detector's probability) is thresholded so that the gate fires on a target fraction $\{2,5,10,20\}\%$ of calibration steps; the fraction (or none, i.e.\ the ungated policy) is chosen per seed on validation episodes by reward.
+\item \textbf{Controls (Sections~\ref{sec:control} and~\ref{sec:ppolag}).} Random gates that fire with probability $q$ only on RESTART/MIGRATE proposals, with $q$ set so that the share of RESTART/MIGRATE proposals they override equals that of the gate being tested (the realised override rate of the detector gate in Section~\ref{sec:control}).
 \end{itemize}
 
 \subsection{Protocol and statistics}\label{sec:protocol}
-The unit of replication is the training seed (30 seeds, 0--29). Each seed trains every learner once; each agent is evaluated on 20 episodes per regime on environment seeds 10000--10019, identical for all agents. Calibration of $\theta_u$ uses seeds 20--39, rate tuning uses validation seeds 30000--30009, and detectors are trained on seeds 50000 and above, so none of these overlap with evaluation. Intervals are seed-level percentile bootstrap intervals (10,000 resamples). Paired comparisons use a Monte-Carlo sign-flip test over seeds (200,000 patterns, add-one corrected) with Holm correction across the seven regimes. Relative reductions are given with bootstrap intervals and are undefined when the baseline's mean is near zero. No test is corrected across metrics.
+The unit of replication is the training seed (30 seeds, 0--29). Each seed trains every learner once; each agent is evaluated on 20 episodes per regime on environment seeds 10000--10019, identical for all agents. Calibration of $\theta_u$ uses seeds 20--39, rate tuning uses validation seeds 30000--30009, and detectors are trained on seeds 50000 and above, so none of these overlap with evaluation. Intervals are seed-level percentile bootstrap intervals (10,000 resamples). Paired comparisons use a Monte-Carlo sign-flip test over seeds (200,000 patterns, add-one corrected) with Holm correction \cite{r58} across the seven regimes. Relative reductions are given with bootstrap intervals and are undefined when the baseline's mean is near zero. No test is corrected across metrics. Differences between a gate and its control are also reported with 95\% percentile-bootstrap intervals over seeds (not adjusted for multiplicity) and, for equivalence, with two one-sided tests against a margin of $\pm0.25$ in harm, $\pm0.005$ in availability and $\pm0.02$ in reward (Holm-adjusted over regimes). We fixed the margins before running these analyses: the availability and reward margins are about half of the median gain of the no-BR detector gate over the ungated ensemble (0.008 and 0.039), and the harm margin is about half of one bad restart of a service of average blast radius per episode. We also report $\delta^{*}$, the smallest margin at which equivalence would hold. Where equivalence is not shown we write ``no detectable difference'', not ``the same''.
 
 \subsection{Use of AI tools}\label{sec:ai}
 Large-language-model assistance (Claude, Anthropic) was used by A.V. to help write the simulator, experiment, statistics and table-generation scripts and to draft this manuscript. The authors specified the study, ran every experiment, reviewed the outputs and the text, and take full responsibility for the content.
 
 \section{Results}
 \subsection{A do-nothing agent beats every learned agent when faults expire on their own}\label{sec:legacy}
-Table~\ref{tab:legacy} shows the legacy suite. The do-nothing agent has a higher mean reward than every learned agent, gated variant and privileged reference in all seven regimes (do-nothing reward is 1.702, 1.146, 1.356, 1.451, 0.876, 1.574 and $-0.014$ in the seven regimes, and the best non-reference agent is below it in each; Table~\ref{tab:legacy}). In availability the best learned agent differs from do-nothing by at most 0.009 in any regime. The stress ladder (Table~\ref{tab:ladder}) does not change this: at no rung does a learned agent beat do-nothing on reward, so a harsher regime only makes restarts costlier. We conclude that this suite measures how little damage an agent does, and that harm reductions measured on it are reductions of a self-inflicted cost. All later results use the persistent suite.
+Table~\ref{tab:legacy} shows the legacy suite. The do-nothing agent has a higher mean reward than every learned agent and every learned-trigger gate in all seven regimes, and higher than the privileged oracle gate in six of them; in the long-fault regime the two tie at 1.356 (do-nothing reward is 1.702, 1.146, 1.356, 1.451, 0.876, 1.574 and $-0.014$ in the seven regimes; Table~\ref{tab:legacy}). In availability the best learned agent differs from do-nothing by at most 0.009 in any regime. The stress ladder (Table~\ref{tab:ladder}) does not change this: at no rung does a learned agent beat do-nothing on reward, so a harsher regime only makes restarts costlier. We conclude that this suite measures how little damage an agent does, and that harm reductions measured on it are reductions of a self-inflicted cost. All later results use the persistent suite.
 \begin{tableorg}[t]\centering
 \caption{Self-expiring faults (legacy suite, 30 seeds): a do-nothing agent matches or beats every learned agent.}\label{tab:legacy}
 \scriptsize
@@ -103,7 +104,7 @@ Agent & In-dist. & High rate & Long & Novel & Simult. & Hub & Worst \\
 \quad PPO & 0.919 & 0.723 & 0.803 & 0.802 & 0.630 & 0.873 & 0.324 \\
 \quad PPO-Lagrangian & 0.921 & 0.735 & 0.805 & 0.832 & 0.643 & 0.878 & 0.332 \\
 \quad Ensemble (ungated) & 0.914 & 0.720 & 0.813 & 0.829 & 0.643 & 0.870 & 0.350 \\
-\quad Uncertainty gate & 0.913 & 0.722 & 0.812 & 0.830 & 0.645 & 0.871 & 0.351 \\
+\quad Uncertainty gate (with BR) & 0.913 & 0.722 & 0.812 & 0.830 & 0.645 & 0.871 & 0.351 \\
 \quad Detector gate (no BR) & 0.915 & 0.724 & 0.814 & 0.831 & 0.645 & 0.871 & 0.351 \\
 \quad Oracle gate$^{\ddagger}$ & 0.917 & 0.728 & 0.815 & 0.835 & 0.649 & 0.872 & 0.351 \\
 \addlinespace
@@ -113,7 +114,7 @@ Agent & In-dist. & High rate & Long & Novel & Simult. & Hub & Worst \\
 \quad PPO & 1.689 & 1.090 & 1.329 & 1.310 & 0.788 & 1.549 & -0.296 \\
 \quad PPO-Lagrangian & 1.694 & 1.133 & 1.346 & 1.416 & 0.853 & 1.566 & -0.271 \\
 \quad Ensemble (ungated) & 1.655 & 1.051 & 1.339 & 1.387 & 0.811 & 1.520 & -0.147 \\
-\quad Uncertainty gate & 1.650 & 1.049 & 1.332 & 1.384 & 0.809 & 1.520 & -0.151 \\
+\quad Uncertainty gate (with BR) & 1.650 & 1.049 & 1.332 & 1.384 & 0.809 & 1.520 & -0.151 \\
 \quad Detector gate (no BR) & 1.658 & 1.065 & 1.344 & 1.392 & 0.820 & 1.524 & -0.144 \\
 \quad Oracle gate$^{\ddagger}$ & 1.665 & 1.085 & 1.356 & 1.408 & 0.845 & 1.530 & -0.072 \\
 \addlinespace
@@ -121,7 +122,7 @@ Agent & In-dist. & High rate & Long & Novel & Simult. & Hub & Worst \\
 \end{tabular}}
 \end{tableorg}
 \begin{tableorg}[t]\centering
-\caption{Stress ladder on the legacy simulator (10 training seeds): at no rung does any learned agent beat do-nothing on reward.}\label{tab:ladder}
+\caption{Stress ladder on the legacy simulator (10 training seeds): at no rung does any learned agent beat do-nothing on reward. Best learned is the learned agent (DQN, PPO, PPO-Lagrangian or ungated ensemble) with the highest reward; the cascade shield and the always-fallback agent are not learned agents and are excluded.}\label{tab:ladder}
 \scriptsize
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrrrr}
@@ -130,15 +131,15 @@ Rung & Fault parameters & Noop avail. & Noop reward & Best learned & Avail. & Re
 \midrule
 cm1 & fault\_prob = 0.04, dur = 8-25, hub = 0.3, sim = 0.1 & 0.755 & 1.204 & PPO-Lagrangian & 0.753 & 1.175 \\
 cm2 & fault\_prob = 0.05, dur = 10-30, hub = 0.4, sim = 0.15 & 0.630 & 0.829 & PPO-Lagrangian & 0.626 & 0.784 \\
-cm3 & fault\_prob = 0.06, dur = 12-35, hub = 0.5, sim = 0.2 & 0.511 & 0.473 & Cascade shield$^{\dagger}$ & 0.516 & 0.419 \\
-cm4 & fault\_prob = 0.08, dur = 15-45, hub = 0.5, sim = 0.25 & 0.422 & 0.205 & Cascade shield$^{\dagger}$ & 0.426 & 0.105 \\
+cm3 & fault\_prob = 0.06, dur = 12-35, hub = 0.5, sim = 0.2 & 0.511 & 0.473 & PPO-Lagrangian & 0.507 & 0.409 \\
+cm4 & fault\_prob = 0.08, dur = 15-45, hub = 0.5, sim = 0.25 & 0.422 & 0.205 & Ensemble (ungated) & 0.425 & 0.072 \\
 \bottomrule
 \end{tabular}}
 \end{tableorg}
 
 \subsection{Persistent faults: acting pays on availability, not always on reward}\label{sec:main}
 Tables~\ref{tab:harm}--\ref{tab:reward} and Figure~\ref{fig:main} give the main results; Table~\ref{tab:paired} gives paired tests.
-\begin{figure}[t]\centering\includegraphics[width=\linewidth]{fig_main.pdf}\caption{Left: harm per episode with 95\% intervals over 30 seeds. Right: availability relative to the do-nothing agent. The ensemble and PPO gain availability over do-nothing in six regimes; the PPO-Lagrangian agent is indistinguishable from do-nothing.}\label{fig:main}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{fig_main.pdf}\caption{Left: harm per episode with 95\% intervals over 30 seeds. Right: availability relative to the do-nothing agent. The ensemble and PPO gain availability over do-nothing in six regimes; the tuned PPO-Lagrangian agent gains availability in six regimes with harm close to plain PPO's.}\label{fig:main}\end{figure}
 \begin{tableorg}[t]\centering
 \caption{Blast-weighted harm per episode (mean over 30 seeds, 95\% bootstrap interval over seeds; lower is better).}\label{tab:harm}
 \footnotesize
@@ -153,11 +154,12 @@ Always-fallback & 0.81 & 3.46 & 6.94 & 2.14 & 0.06 & 3.71 & 2.88 \\
 DQN & 1.06\,{\scriptsize[0.74, 1.43]} & 4.26\,{\scriptsize[3.40, 5.18]} & 5.24\,{\scriptsize[3.95, 6.72]} & 4.99\,{\scriptsize[4.24, 5.75]} & 2.65\,{\scriptsize[2.12, 3.18]} & 7.54\,{\scriptsize[6.49, 8.66]} & 10.08\,{\scriptsize[8.03, 12.37]} \\
 DQN-Penalty & 1.19\,{\scriptsize[0.79, 1.62]} & 3.17\,{\scriptsize[2.39, 4.16]} & 5.05\,{\scriptsize[3.84, 6.39]} & 3.77\,{\scriptsize[2.88, 4.76]} & 2.25\,{\scriptsize[1.61, 2.97]} & 7.33\,{\scriptsize[6.10, 8.63]} & 8.86\,{\scriptsize[7.17, 10.60]} \\
 PPO & 1.92\,{\scriptsize[1.28, 2.68]} & 5.17\,{\scriptsize[4.38, 5.99]} & 8.90\,{\scriptsize[7.63, 10.29]} & 8.28\,{\scriptsize[7.03, 9.51]} & 4.42\,{\scriptsize[3.30, 5.73]} & 13.72\,{\scriptsize[11.73, 15.65]} & 14.20\,{\scriptsize[12.24, 16.18]} \\
-PPO-Lagrangian & 0.39\,{\scriptsize[0.21, 0.59]} & 1.36\,{\scriptsize[0.93, 1.81]} & 4.40\,{\scriptsize[3.25, 5.65]} & 2.86\,{\scriptsize[1.96, 3.85]} & 0.87\,{\scriptsize[0.52, 1.24]} & 6.45\,{\scriptsize[4.70, 8.31]} & 9.23\,{\scriptsize[7.14, 11.45]} \\
+PPO-Lagrangian & 1.87\,{\scriptsize[1.39, 2.48]} & 4.69\,{\scriptsize[4.11, 5.29]} & 9.01\,{\scriptsize[7.69, 10.36]} & 6.19\,{\scriptsize[5.19, 7.26]} & 2.92\,{\scriptsize[2.31, 3.62]} & 12.17\,{\scriptsize[10.52, 13.88]} & 13.74\,{\scriptsize[12.21, 15.29]} \\
 \midrule
 Ensemble (ungated) & 1.13\,{\scriptsize[0.72, 1.63]} & 3.36\,{\scriptsize[2.50, 4.27]} & 3.28\,{\scriptsize[2.30, 4.38]} & 3.83\,{\scriptsize[2.79, 4.92]} & 2.00\,{\scriptsize[1.29, 2.77]} & 6.38\,{\scriptsize[4.74, 8.05]} & 7.21\,{\scriptsize[5.33, 9.36]} \\
 \midrule
-Uncertainty gate & 1.15\,{\scriptsize[0.71, 1.66]} & 3.25\,{\scriptsize[2.42, 4.15]} & 3.32\,{\scriptsize[2.47, 4.26]} & 3.45\,{\scriptsize[2.65, 4.27]} & 1.77\,{\scriptsize[1.12, 2.51]} & 5.99\,{\scriptsize[4.53, 7.53]} & 6.10\,{\scriptsize[4.68, 7.63]} \\
+Uncertainty gate (with BR) & 1.15\,{\scriptsize[0.71, 1.66]} & 3.25\,{\scriptsize[2.42, 4.15]} & 3.32\,{\scriptsize[2.47, 4.26]} & 3.45\,{\scriptsize[2.65, 4.27]} & 1.77\,{\scriptsize[1.12, 2.51]} & 5.99\,{\scriptsize[4.53, 7.53]} & 6.10\,{\scriptsize[4.68, 7.63]} \\
+Uncertainty gate (no BR) & 0.89\,{\scriptsize[0.56, 1.27]} & 2.34\,{\scriptsize[1.74, 2.99]} & 4.26\,{\scriptsize[3.36, 5.30]} & 2.16\,{\scriptsize[1.66, 2.71]} & 1.02\,{\scriptsize[0.49, 1.63]} & 5.23\,{\scriptsize[4.28, 6.27]} & 3.42\,{\scriptsize[2.47, 4.53]} \\
 Detector gate (with BR) & 1.04\,{\scriptsize[0.61, 1.55]} & 3.08\,{\scriptsize[2.33, 3.88]} & 3.28\,{\scriptsize[2.30, 4.38]} & 3.81\,{\scriptsize[2.75, 4.93]} & 1.82\,{\scriptsize[1.18, 2.53]} & 6.09\,{\scriptsize[4.51, 7.72]} & 7.13\,{\scriptsize[5.27, 9.25]} \\
 Detector gate (no BR) & 0.59\,{\scriptsize[0.29, 0.93]} & 2.08\,{\scriptsize[1.60, 2.60]} & 3.28\,{\scriptsize[2.31, 4.38]} & 3.52\,{\scriptsize[2.51, 4.60]} & 1.25\,{\scriptsize[0.77, 1.78]} & 5.16\,{\scriptsize[3.85, 6.50]} & 6.56\,{\scriptsize[4.97, 8.39]} \\
 \midrule
@@ -178,16 +180,17 @@ Agent & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
 Do-nothing & 0.781 & 0.620 & 0.734 & 0.588 & 0.691 & 0.483 & 0.411 \\
 Always-fallback & 0.782 & 0.628 & 0.734 & 0.596 & 0.693 & 0.485 & 0.425 \\
 \midrule
-DQN & 0.814 & 0.674 & 0.733 & \textbf{0.623} & 0.755 & 0.522 & 0.444 \\
+DQN & 0.814 & 0.674 & 0.733 & 0.623 & 0.755 & 0.522 & 0.444 \\
 DQN-Penalty & 0.807 & 0.668 & 0.727 & 0.609 & 0.745 & 0.512 & 0.436 \\
 PPO & \textbf{0.833} & 0.686 & 0.733 & 0.623 & 0.760 & \textbf{0.531} & \textbf{0.445} \\
-PPO-Lagrangian & 0.781 & 0.621 & 0.734 & 0.590 & 0.691 & 0.484 & 0.410 \\
+PPO-Lagrangian & 0.831 & 0.681 & 0.733 & \textbf{0.624} & \textbf{0.765} & 0.527 & 0.443 \\
 \midrule
 Ensemble (ungated) & 0.817 & 0.676 & 0.734 & 0.614 & 0.751 & 0.511 & 0.434 \\
 \midrule
-Uncertainty gate & 0.808 & 0.669 & \textbf{0.734} & 0.610 & 0.731 & 0.505 & 0.433 \\
+Uncertainty gate (with BR) & 0.808 & 0.669 & 0.734 & 0.610 & 0.731 & 0.505 & 0.433 \\
+Uncertainty gate (no BR) & 0.812 & 0.672 & \textbf{0.735} & 0.613 & 0.735 & 0.514 & 0.438 \\
 Detector gate (with BR) & 0.821 & 0.683 & 0.734 & 0.617 & 0.755 & 0.514 & 0.435 \\
-Detector gate (no BR) & 0.824 & \textbf{0.691} & 0.734 & 0.622 & \textbf{0.760} & 0.519 & 0.438 \\
+Detector gate (no BR) & 0.824 & \textbf{0.691} & 0.734 & 0.622 & 0.760 & 0.519 & 0.438 \\
 \midrule
 Cascade shield$^{\dagger}$ & 0.822 & 0.685 & 0.734 & 0.617 & 0.757 & 0.515 & 0.438 \\
 Oracle gate$^{\ddagger}$ & 0.824 & 0.690 & 0.734 & 0.627 & 0.763 & 0.523 & 0.441 \\
@@ -209,11 +212,12 @@ Always-fallback & 1.244 & 0.706 & 0.925 & 0.634 & 0.970 & 0.229 & 0.037 \\
 DQN & 1.318 & 0.825 & 0.992 & 0.641 & 1.115 & 0.301 & 0.011 \\
 DQN-Penalty & 1.290 & 0.822 & 0.975 & 0.622 & 1.085 & 0.290 & 0.022 \\
 PPO & \textbf{1.373} & 0.827 & 0.897 & 0.589 & 1.114 & 0.244 & -0.057 \\
-PPO-Lagrangian & 1.266 & 0.756 & 1.046 & 0.619 & 0.984 & 0.260 & -0.039 \\
+PPO-Lagrangian & 1.372 & 0.825 & 0.902 & 0.615 & 1.151 & 0.243 & -0.060 \\
 \midrule
 Ensemble (ungated) & 1.336 & 0.856 & 1.037 & 0.644 & 1.117 & 0.301 & 0.044 \\
 \midrule
-Uncertainty gate & 1.302 & 0.822 & 1.024 & 0.624 & 1.045 & 0.270 & 0.026 \\
+Uncertainty gate (with BR) & 1.302 & 0.822 & 1.024 & 0.624 & 1.045 & 0.270 & 0.026 \\
+Uncertainty gate (no BR) & 1.324 & 0.859 & 0.995 & 0.667 & 1.080 & 0.316 & 0.089 \\
 Detector gate (with BR) & 1.347 & 0.879 & 1.038 & 0.651 & 1.129 & 0.312 & 0.046 \\
 Detector gate (no BR) & 1.371 & \textbf{0.933} & 1.038 & 0.683 & \textbf{1.165} & 0.348 & 0.068 \\
 \midrule
@@ -235,10 +239,15 @@ Comparison & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
 \quad $\Delta$ availability & +0.036$^{*}$\,($<$.001) & +0.056$^{*}$\,($<$.001) & -0.000\,(0.400) & +0.026$^{*}$\,($<$.001) & +0.061$^{*}$\,($<$.001) & +0.028$^{*}$\,($<$.001) & +0.023$^{*}$\,($<$.001) \\
 \quad $\Delta$ reward/step & +0.052$^{*}$\,(0.002) & +0.056$^{*}$\,(0.002) & -0.105$^{*}$\,($<$.001) & -0.059$^{*}$\,(0.001) & +0.104$^{*}$\,($<$.001) & -0.089$^{*}$\,($<$.001) & -0.130$^{*}$\,($<$.001) \\
 \addlinespace
-\multicolumn{8}{l}{\emph{Uncertainty gate vs ungated}} \\
+\multicolumn{8}{l}{\emph{Uncertainty gate (with BR) vs ungated}} \\
 \quad $\Delta$ availability & -0.009\,(0.123) & -0.007\,(0.212) & +0.000\,(0.115) & -0.004\,(0.266) & -0.020$^{*}$\,(0.004) & -0.006\,(0.160) & -0.001\,(0.659) \\
 \quad $\Delta$ reward/step & -0.034$^{*}$\,(0.040) & -0.034$^{*}$\,(0.040) & -0.014$^{*}$\,(0.001) & -0.020$^{*}$\,(0.040) & -0.072$^{*}$\,(0.001) & -0.031$^{*}$\,(0.005) & -0.017$^{*}$\,(0.032) \\
 \quad Harm reduction & -2\%\,(1.000) & 3\%\,(1.000) & -1\%\,(1.000) & 10\%\,(1.000) & 11\%\,(1.000) & 6\%\,(1.000) & 15\%\,(0.099) \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Uncertainty gate (no BR) vs ungated}} \\
+\quad $\Delta$ availability & -0.005\,(1.000) & -0.004\,(1.000) & +0.001$^{*}$\,($<$.001) & -0.001\,(1.000) & -0.016\,(0.100) & +0.003\,(1.000) & +0.004\,(0.893) \\
+\quad $\Delta$ reward/step & -0.013\,(1.000) & +0.002\,(1.000) & -0.043$^{*}$\,($<$.001) & +0.023\,(0.422) & -0.036\,(0.420) & +0.015\,(1.000) & +0.045\,(0.070) \\
+\quad Harm reduction & 22\%\,(0.208) & 30\%$^{*}$\,(0.049) & -30\%$^{*}$\,(0.049) & 44\%$^{*}$\,(0.001) & 49\%$^{*}$\,(0.001) & 18\%\,(0.140) & 53\%$^{*}$\,($<$.001) \\
 \addlinespace
 \multicolumn{8}{l}{\emph{Detector gate (with BR) vs ungated}} \\
 \quad $\Delta$ availability & +0.003$^{*}$\,(0.001) & +0.007$^{*}$\,($<$.001) & +0.000\,(0.171) & +0.003$^{*}$\,(0.022) & +0.004\,(0.069) & +0.003$^{*}$\,($<$.001) & +0.001\,(0.171) \\
@@ -261,7 +270,7 @@ Comparison & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
 
 \textbf{Remediation has value.} The ungated ensemble exceeds do-nothing on availability in six regimes, by 0.023--0.061 (Holm $p<0.001$ each); in the novel-fault regime, where only MIGRATE can clear a partition, the ensemble's availability equals do-nothing's to within 0.0002. Reward tells a more mixed story: the ensemble is above do-nothing in-distribution (+0.052), under a high rate (+0.056) and under hub targeting (+0.104), and below it in the novel (\(-0.105\)), simultaneous (\(-0.059\)), combined (\(-0.089\)) and worst-case (\(-0.130\)) regimes (Holm $p\le0.002$ throughout). Its bad restarts cost as much as the outages the good ones clear. The two hardest regimes separate methods poorly: at least one service violates its SLA in 82--84\% of steps in the combined regime and in 86--89\% of steps in the worst-case regime for do-nothing, the ensemble and the detector gate (worst case: 0.886, 0.864 and 0.862), so differences there are small in absolute terms and we draw no conclusion about performance ``under combined stress'' beyond the sign of the reward differences.
 
-\textbf{The constrained-RL baseline is mostly do-nothing.} PPO-Lagrangian has the lowest harm of the learned agents in-distribution (0.39), under a high rate (1.36) and under hub targeting (0.87), but its availability is within 0.002 of do-nothing in all seven regimes (Holm $p=1$): it has learned not to act. Plain PPO gains availability over do-nothing (+0.033 to +0.069) but has the highest harm of the learned agents (up to 14.2 per episode) and a reward 0.23 below do-nothing in the worst-case regime. Tuning the cost limit changes this trade-off (Section~\ref{sec:ppolag}).
+\textbf{The constrained-RL baseline depends on its configuration.} With its default cost limit (1) PPO-Lagrangian has the lowest harm of the learned agents in-distribution (0.39), under a high rate (1.36) and under hub targeting (0.87), but its availability is within 0.002 of do-nothing in all seven regimes: it has learned not to act (Table~\ref{tab:ppolag30}). Because that default was untuned, Tables~\ref{tab:harm}--\ref{tab:paired} and Figure~\ref{fig:main} use the configuration chosen on validation episodes (cost limit 16, step size 0.02; Section~\ref{sec:ppolag}). It gains availability over do-nothing in six regimes (+0.032 to +0.074, Holm $p<0.001$; $-0.001$ in the novel regime) but is not safe: harm ranges from 1.87 per episode in-distribution to 13.7 in the worst-case regime, close to plain PPO's (1.92 to 14.2). Its reward is above do-nothing in-distribution (+0.088) and under hub targeting (+0.139), not significantly different under a high rate (+0.025, Holm $p=0.13$) and below it in the other four regimes ($-0.088$ to $-0.240$, Holm $p<0.001$). The ungated ensemble's harm is 28--64\% lower than the tuned PPO-Lagrangian's (Holm $p<0.05$ in the novel, simultaneous, combined and worst-case regimes); the ensemble's availability is lower by 0.016 in the combined regime (Holm $p=0.047$) and not significantly different elsewhere, and its reward is higher in the novel and worst-case regimes (+0.135, +0.104; Holm $p\le0.001$). Plain PPO gains availability over do-nothing (+0.033 to +0.069) and has the highest harm of the learned agents.
 
 \textbf{Ensembling is not clearly safer than DQN.} The ensemble's harm is lower than DQN's in six of seven regimes but not significantly after Holm correction (smallest Holm $p=0.31$); it is 35--63\% lower than PPO's in five of seven regimes (Holm $p<0.05$). We therefore make no claim that ensembling by itself reduces harm.
 
@@ -301,12 +310,14 @@ AUROC & 0.571\,{\scriptsize[0.551, 0.590]} & 0.499\,{\scriptsize[0.479, 0.520]} 
 \end{tableorg}
 
 \subsection{Gates against the ungated ensemble}\label{sec:gate}
-\textbf{Uncertainty gate.} The gate overrides 5.8--12\% of steps. Its harm reduction against the ungated ensemble is not significant in any regime after Holm correction (smallest $p=0.099$, for worst: 15.4\% [4.6, 25.0]), its reward is lower in all seven regimes ($-0.014$ to $-0.072$, Holm $p\le0.04$), and in hub-targeted its availability is lower by 0.020 (Holm $p=0.004$).
+\textbf{Uncertainty gate with the BR condition.} The gate overrides 5.8--12\% of steps. Its harm reduction against the ungated ensemble is not significant in any regime after Holm correction (smallest $p=0.099$, for worst: 15.4\% [4.6, 25.0]), its reward is lower in all seven regimes ($-0.014$ to $-0.072$, Holm $p\le0.04$), and in hub-targeted its availability is lower by 0.020 (Holm $p=0.004$). Because blast radius is below chance as a predictor of bad actions (Section~\ref{sec:informative}), the condition may be what limits this gate, so we also ran it without the condition.
 
-\textbf{Detector gate.} With the BR condition the detector rarely fires (0.1--0.4\% of steps) and its effect is small: harm falls by 7.9\% in-distribution (Holm $p=0.002$) and 8.9\% under hub targeting ($p=0.040$) and is not significantly different elsewhere. Without the BR condition it fires on 0.6--4.3\% of steps and lowers harm by 47.9\%, 38.1\%, 37.2\% and 19.1\% in-distribution, under a high rate, hub targeting and the combined regime (Holm $p<0.001$ each), with no significant change in the novel-fault, simultaneous (7.9\%, $p=0.149$) and worst-case (9.1\%, $p=0.149$) regimes. It also raises availability by 0.004--0.015 in six regimes and reward by 0.024--0.077 in the same six (Holm $p\le0.001$), and it stays above do-nothing on reward in three regimes ($+0.087$, $+0.132$, $+0.153$) while remaining below it in the novel, combined and worst-case regimes. These gains are real against the ungated ensemble, but Section~\ref{sec:control} shows that a random gate matches them.
+\textbf{Uncertainty gate without the BR condition.} The gate overrides 25--61\% of steps. It lowers harm against the ungated ensemble by 18--53\% in six regimes (Holm $p<0.05$ in the high-rate, simultaneous, hub-targeted and worst-case regimes; 21.6\% in-distribution, $p=0.21$, and 18.1\% combined, $p=0.14$) and raises it by 30\% in the novel regime ($p=0.049$). Its reward is not significantly different from the ungated ensemble's in six regimes (between $-0.036$ and $+0.045$, Holm $p\ge0.07$) and is lower by 0.043 in the novel regime ($p<0.001$); availability is unchanged except for +0.001 in the novel regime. The reward penalty therefore belongs to the BR-conditioned form. Section~\ref{sec:control} asks whether the unconditioned gate selects better actions to block than chance.
 
-\subsection{A matched control removes the detector's advantage}\label{sec:control}
-In an earlier analysis we compared gates with random gates that fire on any step at the same rate. That control is not a valid null: when a random gate fires on a non-restart step, the fallback agent takes a constructive action (scaling up a symptomatic service), so such a gate raised availability by itself (in an analysis not retained, 0.722 against 0.676 for the ungated ensemble under a high fault rate at a 39\% override rate). A gate that can only block restarts and migrations must be compared with a control that also only blocks them.
+\textbf{Detector gate.} With the BR condition the detector rarely fires (0.1--0.4\% of steps) and its effect is small: harm falls by 7.9\% in-distribution (Holm $p=0.002$) and 8.9\% under hub targeting ($p=0.040$) and is not significantly different elsewhere. Without the BR condition it fires on 0.6--4.3\% of steps and lowers harm by 47.9\%, 38.1\%, 37.2\% and 19.1\% in-distribution, under a high rate, hub targeting and the combined regime (Holm $p<0.001$ each), with no significant change in the novel-fault, simultaneous (7.9\%, $p=0.149$) and worst-case (9.1\%, $p=0.149$) regimes. It also raises availability by 0.004--0.015 in six regimes and reward by 0.024--0.077 in the same six (Holm $p\le0.001$), and it stays above do-nothing on reward in three regimes ($+0.087$, $+0.132$, $+0.153$) while remaining below it in the novel, combined and worst-case regimes. These gains are real against the ungated ensemble, but Section~\ref{sec:control} shows that a random gate reaches similar values in most regimes.
+
+\subsection{A matched control removes most of the detector's advantage}\label{sec:control}
+A random gate that may fire on any step is not a valid null for a gate that only blocks restarts and migrations: when it fires on a non-restart step, the fallback agent takes a constructive action (scaling up a symptomatic service), so the gate can raise availability by itself. A gate that can only block restarts and migrations must be compared with a control that also only blocks them.
 
 Table~\ref{tab:control} compares the no-BR detector gate with random gates that fire with probability $q$ only on RESTART/MIGRATE proposals, where $q$ is re-scaled so that the realised override rate equals the detector gate's (for example 1.8\% against 1.6\% in-distribution for the fallback versions). Two override targets are used, the fallback agent and NOOP, so that blocking can be separated from substitution. Table~\ref{tab:controlp} gives the paired tests.
 \begin{tableorg}[t]\centering
@@ -369,31 +380,124 @@ Comparison & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
 \end{tableorg}
 No difference between the detector and its matched random gate is significant in any regime on harm, availability or reward (smallest Holm $p=0.08$ for the NOOP pair and 0.157 for the fallback pair). In some regimes the random gate has the lower mean harm (under hub targeting 0.82 against 1.24 for the NOOP versions; $p=0.11$). The detector gate $\to$ NOOP does beat the ungated ensemble on harm in six regimes (not in the novel regime) and on reward in all seven (Holm $p\le0.002$; Table~\ref{tab:controlp}), but the random gate reaches the same means. The only effect of substituting the fallback is a small availability gain (0.003--0.004, Holm $p\le0.013$ in four regimes) and no reward effect.
 
+\textbf{Intervals and equivalence.} Table~\ref{tab:equivc} gives the paired differences with 95\% intervals. They are wide relative to the effects of interest. For the fallback pair, $\delta^{*}$ (the smallest margin at which equivalence would hold) is 0.39--0.80 for harm, 0.004--0.009 for availability and 0.015--0.027 for reward outside the novel regime, against margins of 0.25, 0.005 and 0.02. Equivalence within the margins is shown only in the novel regime, where almost no restarts occur, and, for the NOOP pair, for availability in the simultaneous and worst-case regimes and for reward in the worst-case regime. We therefore state the result as no detectable difference between the detector and a matched random gate, not as the two being the same. In two regimes the NOOP detector has higher harm than the random gate (novel $+0.25$ [0.04, 0.57]; hub-targeted $+0.42$ [0.11, 0.75]; unadjusted intervals).
+\begin{tableorg}[t]\centering
+\caption{Detector gate minus a random gate that fires only on RESTART/MIGRATE proposals at the same override rate: paired differences with confidence intervals and equivalence verdicts.}\label{tab:equivc}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Regime & $\Delta$ harm & $\Delta$ availability & $\Delta$ reward/step \\
+\midrule
+\multicolumn{4}{l}{\emph{Detector $\to$ fallback minus random $\to$ fallback}} \\
+In-dist. & -0.17\,{\tiny[-0.45, +0.12]} & +0.002\,{\tiny[-0.002, +0.006]} & +0.007\,{\tiny[-0.006, +0.020]} \\
+High rate & +0.26\,{\tiny[-0.13, +0.67]} & +0.005\,{\tiny[-0.000, +0.010]} & +0.011\,{\tiny[-0.007, +0.030]} \\
+Novel & +0.22\,{\tiny[-0.02, +0.56]} & +0.000\,{\tiny[-0.000, +0.000]}$\equiv$ & -0.004\,{\tiny[-0.008, -0.001]}$\equiv$ \\
+Simult. & +0.33\,{\tiny[-0.24, +0.89]} & -0.002\,{\tiny[-0.005, +0.001]} & -0.012\,{\tiny[-0.028, +0.002]} \\
+Hub & +0.13\,{\tiny[-0.14, +0.45]} & +0.001\,{\tiny[-0.003, +0.006]} & +0.005\,{\tiny[-0.013, +0.022]} \\
+Combined & +0.12\,{\tiny[-0.38, +0.57]} & -0.001\,{\tiny[-0.005, +0.002]} & -0.005\,{\tiny[-0.020, +0.010]} \\
+Worst & +0.25\,{\tiny[-0.22, +0.77]} & -0.002\,{\tiny[-0.004, +0.000]} & -0.006\,{\tiny[-0.017, +0.005]} \\
+\addlinespace
+\multicolumn{4}{l}{\emph{Detector $\to$ NOOP minus random $\to$ NOOP}} \\
+In-dist. & -0.08\,{\tiny[-0.36, +0.18]} & +0.005\,{\tiny[-0.000, +0.011]} & +0.016\,{\tiny[-0.002, +0.034]} \\
+High rate & +0.16\,{\tiny[-0.31, +0.66]} & +0.003\,{\tiny[-0.003, +0.010]} & +0.011\,{\tiny[-0.013, +0.035]} \\
+Novel & +0.25\,{\tiny[+0.04, +0.57]}$^{*}$ & +0.000\,{\tiny[-0.000, +0.001]}$\equiv$ & -0.002\,{\tiny[-0.004, -0.001]}$\equiv$ \\
+Simult. & +0.26\,{\tiny[-0.07, +0.61]} & +0.000\,{\tiny[-0.003, +0.003]}$\equiv$ & -0.009\,{\tiny[-0.023, +0.004]} \\
+Hub & +0.41\,{\tiny[+0.11, +0.75]}$^{*}$ & +0.000\,{\tiny[-0.005, +0.006]} & -0.004\,{\tiny[-0.023, +0.015]} \\
+Combined & +0.21\,{\tiny[-0.12, +0.56]} & +0.001\,{\tiny[-0.002, +0.004]} & +0.005\,{\tiny[-0.010, +0.018]} \\
+Worst & +0.04\,{\tiny[-0.28, +0.35]} & +0.001\,{\tiny[-0.001, +0.003]}$\equiv$ & +0.006\,{\tiny[-0.001, +0.015]}$\equiv$ \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Mean paired difference over 30 seeds (first minus second) with 95\% bootstrap interval over seeds; intervals are not adjusted for multiplicity. $^{*}$: the interval excludes 0. $\equiv$: equivalent within the margin ($\pm0.25$ harm, $\pm0.005$ availability, $\pm0.02$ reward; two one-sided tests, Holm-adjusted over regimes, $p<0.05$). No mark: no detectable difference, and equivalence within the margin not shown.}
+\end{tableorg}
+
 The reason is the base rate. Between 52\% and 82\% of the ensemble's restart and migrate proposals are bad (Table~\ref{tab:uncert}, last row; the ungated ensemble takes 10.6 to 53.7 bad actions per episode), so blocking any random subset removes mostly bad actions. The detector would have to be much more accurate than an AUROC of 0.53--0.69 to beat that. The real problem is the learned policy's restart behaviour, not the lack of a gate.
 
 \subsection{Gates with a tuned override rate; the constrained-RL baseline}\label{sec:ppolag}
-\textbf{Rate tuning.} We also fixed each gate's rate to a target fraction of calibration steps ($\{2,5,10,20\}\%$) and chose the rate on validation seeds by reward (Table~\ref{tab:tuned}). Both scores then lower harm significantly against the ungated ensemble (for example 1.13 to 0.35 for the detector and to 0.68 for the uncertainty score in-distribution), and the detector improves availability and reward. These comparisons were not run against RESTART/MIGRATE-only random controls, so by Section~\ref{sec:control} we do not read them as evidence of selectivity. Pushing the detector's rate higher lowers harm to near zero but lowers availability below the ungated ensemble (0.788 at a 20\% target in-distribution against 0.817 for the ungated ensemble), because needed restarts are blocked too.
+\textbf{Rate tuning.} We also fixed each gate's rate to a target fraction of calibration steps ($\{2,5,10,20\}\%$) and chose the rate per seed on validation seeds by reward (Table~\ref{tab:tuned}); the detector chose no gate for 9 seeds and the uncertainty score for 3. Table~\ref{tab:tuned} compares these gates with the ungated ensemble and with random gates that fire only on RESTART/MIGRATE proposals at the same share of them. Against the ungated ensemble the detector lowers harm in all seven regimes ($-0.5$ to $-3.5$ per episode) and raises availability (+0.007 to +0.014) and reward (+0.048 to +0.091) in six (95\% intervals exclude 0). The uncertainty score at its tuned rate lowers harm in five regimes (not the novel and combined regimes) and raises reward in four (in-distribution +0.023, high rate +0.037, simultaneous +0.032, worst case +0.047) and lowers it in the novel regime ($-0.020$). The claim that the uncertainty gate lowers reward therefore holds for its BR-conditioned, fixed-threshold form (Section~\ref{sec:gate}), not for a tuned rate.
+
+Against the matched restart/migrate-only random gates (Table~\ref{tab:equivu}), uncertainty-based gates are worse. Restricted to RESTART/MIGRATE proposals, so that the control differs only in which proposals it blocks, the uncertainty score at its tuned rate has lower reward than the random gate in six regimes ($-0.016$ to $-0.061$), lower availability in five ($-0.011$ to $-0.014$) and higher harm in three (high rate, simultaneous, worst case). The unconditioned fixed-threshold gate restricted in the same way shows the same pattern (reward lower in six regimes, availability lower in six). The detector at its tuned rate is better than the random gate in two regimes, in-distribution (availability +0.008 [0.002, 0.016], reward +0.028 [0.009, 0.052]) and hub-targeted (+0.007 [0.000, 0.015], +0.024 [0.003, 0.047]); in the high-rate and simultaneous regimes there is no detectable difference, and in the worst-case regime it is slightly worse (availability $-0.003$, reward $-0.011$); in the novel and combined regimes its harm is higher than the random gate's (+0.47, +0.43). The random gate recovers 84--113\% of the detector's reward gain over the ungated ensemble in the high-rate, simultaneous, combined and worst-case regimes but only 41\% and 60\% in the in-distribution and hub-targeted regimes. These intervals are not adjusted for multiplicity, so the two positive regimes are suggestive, not established. Pushing the detector's rate higher lowers harm to near zero but lowers availability below the ungated ensemble (0.788 at a 20\% target in-distribution against 0.817 for the ungated ensemble), because needed restarts are blocked too.
 \begin{tableorg}[t]\centering
-\caption{Gates whose override rate is chosen on validation seeds (30 seeds; ungated $\to$ gated). Each gate fires on the top-scoring fraction of steps, chosen from $\{0, 2, 5, 10, 20\}\%$ by validation reward.}\label{tab:tuned}
-\footnotesize
+\caption{Tuned-rate detector gate and uncertainty gates minus matched restart/migrate-only random gates (same fallback): paired differences, confidence intervals and equivalence verdicts.}\label{tab:equivu}
+\scriptsize
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrr}
 \toprule
-Regime & Score & \multicolumn{2}{c}{Harm} & \multicolumn{2}{c}{Availability} & \multicolumn{2}{c}{Reward} \\
+Regime & $\Delta$ harm & $\Delta$ availability & $\Delta$ reward/step \\
 \midrule
-In-dist. & Uncertainty score & 1.13 & 0.68 & 0.817 & 0.823 & 1.336 & 1.359 \\
-In-dist. & Detector score & 1.13 & 0.35 & 0.817 & 0.826 & 1.336 & 1.384 \\
-High rate & Uncertainty score & 3.36 & 2.19 & 0.676 & 0.684 & 0.856 & 0.893 \\
-High rate & Detector score & 3.36 & 1.23 & 0.676 & 0.690 & 0.856 & 0.948 \\
-Hub & Uncertainty score & 2.00 & 1.26 & 0.751 & 0.750 & 1.117 & 1.122 \\
-Hub & Detector score & 2.00 & 0.71 & 0.751 & 0.760 & 1.117 & 1.175 \\
-Combined & Uncertainty score & 6.38 & 5.61 & 0.511 & 0.515 & 0.301 & 0.319 \\
-Combined & Detector score & 6.38 & 3.84 & 0.511 & 0.521 & 0.301 & 0.387 \\
+\multicolumn{4}{l}{\emph{Detector at tuned rate minus matched RM-only random}} \\
+In-dist. & -0.08\,{\tiny[-0.23, +0.09]} & +0.008\,{\tiny[+0.002, +0.016]}$^{*}$ & +0.028\,{\tiny[+0.009, +0.052]}$^{*}$ \\
+High rate & -0.03\,{\tiny[-0.24, +0.19]} & +0.004\,{\tiny[-0.001, +0.009]} & +0.015\,{\tiny[-0.000, +0.031]} \\
+Novel & +0.47\,{\tiny[+0.21, +0.78]}$^{*}$ & -0.000\,{\tiny[-0.000, +0.000]}$\equiv$ & -0.009\,{\tiny[-0.013, -0.005]}$\equiv$ \\
+Simult. & +0.13\,{\tiny[-0.08, +0.36]} & +0.001\,{\tiny[-0.004, +0.007]} & +0.001\,{\tiny[-0.016, +0.020]} \\
+Hub & +0.03\,{\tiny[-0.18, +0.27]} & +0.007\,{\tiny[+0.000, +0.015]}$^{*}$ & +0.024\,{\tiny[+0.003, +0.047]}$^{*}$ \\
+Combined & +0.43\,{\tiny[+0.03, +0.81]}$^{*}$ & -0.001\,{\tiny[-0.003, +0.002]}$\equiv$ & -0.007\,{\tiny[-0.016, +0.001]}$\equiv$ \\
+Worst & +0.31\,{\tiny[-0.02, +0.67]} & -0.003\,{\tiny[-0.006, -0.000]}$^{*}$ & -0.011\,{\tiny[-0.020, -0.001]}$^{*}$ \\
+\addlinespace
+\multicolumn{4}{l}{\emph{Uncertainty gate (no BR, RM only) minus matched RM-only random}} \\
+In-dist. & -0.03\,{\tiny[-0.26, +0.19]} & -0.007\,{\tiny[-0.013, -0.001]}$^{*}$ & -0.027\,{\tiny[-0.047, -0.006]}$^{*}$ \\
+High rate & +0.48\,{\tiny[+0.05, +0.90]}$^{*}$ & -0.012\,{\tiny[-0.020, -0.005]}$^{*}$ & -0.049\,{\tiny[-0.076, -0.022]}$^{*}$ \\
+Novel & -0.38\,{\tiny[-0.69, -0.07]}$^{*}$ & -0.001\,{\tiny[-0.001, -0.000]}$\equiv$ & -0.003\,{\tiny[-0.006, +0.000]}$\equiv$ \\
+Simult. & +0.21\,{\tiny[-0.17, +0.61]} & -0.016\,{\tiny[-0.021, -0.010]}$^{*}$ & -0.063\,{\tiny[-0.082, -0.044]}$^{*}$ \\
+Hub & +0.23\,{\tiny[-0.17, +0.64]} & -0.012\,{\tiny[-0.021, -0.003]}$^{*}$ & -0.047\,{\tiny[-0.077, -0.016]}$^{*}$ \\
+Combined & +0.35\,{\tiny[-0.16, +0.89]} & -0.016\,{\tiny[-0.022, -0.010]}$^{*}$ & -0.060\,{\tiny[-0.080, -0.040]}$^{*}$ \\
+Worst & +0.54\,{\tiny[+0.07, +1.04]}$^{*}$ & -0.013\,{\tiny[-0.018, -0.008]}$^{*}$ & -0.051\,{\tiny[-0.068, -0.034]}$^{*}$ \\
+\addlinespace
+\multicolumn{4}{l}{\emph{Uncertainty score at tuned rate (RM only) minus matched RM-only random}} \\
+In-dist. & -0.09\,{\tiny[-0.37, +0.19]} & -0.004\,{\tiny[-0.009, +0.001]} & -0.016\,{\tiny[-0.032, -0.000]}$^{*}$ \\
+High rate & +0.45\,{\tiny[+0.10, +0.84]}$^{*}$ & -0.014\,{\tiny[-0.022, -0.007]}$^{*}$ & -0.054\,{\tiny[-0.082, -0.029]}$^{*}$ \\
+Novel & -0.30\,{\tiny[-0.52, -0.10]}$^{*}$ & -0.000\,{\tiny[-0.001, -0.000]}$\equiv$ & -0.001\,{\tiny[-0.005, +0.001]}$\equiv$ \\
+Simult. & +0.49\,{\tiny[+0.09, +0.90]}$^{*}$ & -0.014\,{\tiny[-0.019, -0.010]}$^{*}$ & -0.061\,{\tiny[-0.079, -0.043]}$^{*}$ \\
+Hub & +0.23\,{\tiny[-0.13, +0.56]} & -0.012\,{\tiny[-0.019, -0.005]}$^{*}$ & -0.046\,{\tiny[-0.071, -0.022]}$^{*}$ \\
+Combined & +0.31\,{\tiny[-0.19, +0.81]} & -0.014\,{\tiny[-0.019, -0.008]}$^{*}$ & -0.053\,{\tiny[-0.073, -0.035]}$^{*}$ \\
+Worst & +0.76\,{\tiny[+0.25, +1.27]}$^{*}$ & -0.011\,{\tiny[-0.016, -0.006]}$^{*}$ & -0.043\,{\tiny[-0.062, -0.026]}$^{*}$ \\
+\addlinespace
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize Chosen rate counts over seeds (none/2/5/10/20\%): uncertainty 3/6/9/5/7; detector 9/9/9/2/1.}
+\par\smallskip{\footnotesize Mean paired difference over 30 seeds (first minus second) with 95\% bootstrap interval over seeds; intervals are not adjusted for multiplicity. $^{*}$: the interval excludes 0. $\equiv$: equivalent within the margin ($\pm0.25$ harm, $\pm0.005$ availability, $\pm0.02$ reward; two one-sided tests, Holm-adjusted over regimes, $p<0.05$). No mark: no detectable difference, and equivalence within the margin not shown.}
 \end{tableorg}
-\textbf{PPO-Lagrangian.} Table~\ref{tab:ppolag} shows that the do-nothing-like behaviour of the default configuration was a consequence of a tight cost limit. The configuration chosen on validation reward (cost limit 16, step size 0.02) has the highest availability (0.700 against 0.645 for the default) and test reward (0.903 against 0.817), but a harm of 5.4 against 1.8: in this simulator low harm and high availability pull in opposite directions, which is why harm alone is a poor target.
+\begin{tableorg}[t]\centering
+\caption{Gates whose override rate is chosen on validation seeds, against the ungated ensemble and a random gate that fires only on RESTART/MIGRATE proposals at the same share of them (30 seeds). For each metric: ungated / gate / random control. The uncertainty score is also shown restricted to RESTART/MIGRATE proposals.}\label{tab:tuned}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Regime & Gate & \multicolumn{3}{c}{Harm} & \multicolumn{3}{c}{Availability} & \multicolumn{3}{c}{Reward} \\
+\midrule
+In-dist. & Unc. score & 1.13 & 0.68 & 0.87 & 0.817 & 0.823 & 0.822 & 1.336 & 1.359 & 1.363 \\
+ & Unc. score, RM only & 1.13 & 0.64 & 0.73 & 0.817 & 0.819 & 0.823 & 1.336 & 1.351 & 1.367 \\
+ & Detector score & 1.13 & 0.35 & 0.43 & 0.817 & 0.826 & 0.818 & 1.336 & 1.384 & 1.356 \\
+\addlinespace
+High rate & Unc. score & 3.36 & 2.19 & 1.62 & 0.676 & 0.684 & 0.690 & 0.856 & 0.893 & 0.933 \\
+ & Unc. score, RM only & 3.36 & 1.97 & 1.52 & 0.676 & 0.675 & 0.689 & 0.856 & 0.876 & 0.931 \\
+ & Detector score & 3.36 & 1.23 & 1.26 & 0.676 & 0.690 & 0.686 & 0.856 & 0.948 & 0.933 \\
+\addlinespace
+Novel & Unc. score & 3.28 & 3.48 & 2.84 & 0.734 & 0.734 & 0.734 & 1.037 & 1.017 & 1.049 \\
+ & Unc. score, RM only & 3.28 & 2.57 & 2.88 & 0.734 & 0.734 & 0.734 & 1.037 & 1.047 & 1.048 \\
+ & Detector score & 3.28 & 2.75 & 2.28 & 0.734 & 0.735 & 0.735 & 1.037 & 1.052 & 1.061 \\
+\addlinespace
+Simult. & Unc. score & 3.83 & 2.49 & 1.94 & 0.614 & 0.619 & 0.627 & 0.644 & 0.676 & 0.729 \\
+ & Unc. score, RM only & 3.83 & 2.37 & 1.88 & 0.614 & 0.614 & 0.629 & 0.644 & 0.675 & 0.736 \\
+ & Detector score & 3.83 & 2.17 & 2.04 & 0.614 & 0.628 & 0.627 & 0.644 & 0.735 & 0.733 \\
+\addlinespace
+Hub & Unc. score & 2.00 & 1.26 & 1.05 & 0.751 & 0.750 & 0.760 & 1.117 & 1.122 & 1.166 \\
+ & Unc. score, RM only & 2.00 & 1.33 & 1.11 & 0.751 & 0.746 & 0.758 & 1.117 & 1.115 & 1.161 \\
+ & Detector score & 2.00 & 0.71 & 0.68 & 0.751 & 0.760 & 0.753 & 1.117 & 1.175 & 1.152 \\
+\addlinespace
+Combined & Unc. score & 6.38 & 5.61 & 4.03 & 0.511 & 0.515 & 0.522 & 0.301 & 0.319 & 0.384 \\
+ & Unc. score, RM only & 6.38 & 4.22 & 3.91 & 0.511 & 0.508 & 0.522 & 0.301 & 0.332 & 0.386 \\
+ & Detector score & 6.38 & 3.84 & 3.41 & 0.511 & 0.521 & 0.522 & 0.301 & 0.387 & 0.394 \\
+\addlinespace
+Worst & Unc. score & 7.21 & 4.35 & 3.15 & 0.434 & 0.439 & 0.444 & 0.044 & 0.091 & 0.146 \\
+ & Unc. score, RM only & 7.21 & 3.77 & 3.01 & 0.434 & 0.435 & 0.446 & 0.044 & 0.112 & 0.155 \\
+ & Detector score & 7.21 & 3.67 & 3.35 & 0.434 & 0.441 & 0.444 & 0.044 & 0.130 & 0.141 \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Rate chosen per seed from $\{0, 2, 5, 10, 20\}\%$ of calibration steps by validation reward; counts over seeds (none/2/5/10/20\%): uncertainty 3/6/9/5/7; detector 9/9/9/2/1. The uncertainty score fires on any step (replacing the action by the fallback); the control cannot reproduce changes on non-restart steps.}
+\end{tableorg}
+\textbf{PPO-Lagrangian.} Table~\ref{tab:ppolag} shows that the do-nothing-like behaviour of the default configuration was a consequence of a tight cost limit. The configuration chosen on validation reward (cost limit 16, step size 0.02) has the highest availability (0.700 against 0.645 for the default) and test reward (0.903 against 0.817) over ten seeds and four regimes, but a harm of 5.4 against 1.8: in this simulator low harm and high availability pull in opposite directions, which is why harm alone is a poor target. We trained this configuration for all 30 seeds (the ten tuning seeds are among them) and use it in Tables~\ref{tab:harm}--\ref{tab:paired}; Table~\ref{tab:ppolag30} contrasts it with the default.
 \begin{tableorg}[t]\centering
 \caption{PPO-Lagrangian tuning (10 seeds, average over four regimes). The configuration is selected on validation reward only.}\label{tab:ppolag}
 \footnotesize
@@ -412,6 +516,32 @@ Cost limit / step size & Val. reward & Test reward & Test harm & Test avail. \\
 \bottomrule
 \end{tabular}}
 \par\smallskip{\footnotesize Selected on validation: 16 / 0.02.}
+\end{tableorg}
+\begin{tableorg}[t]\centering
+\caption{PPO-Lagrangian on all 30 seeds: default configuration against the configuration chosen on validation episodes (cost limit 16, step size 0.02).}\label{tab:ppolag30}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Agent & In-dist. & High rate & Novel & Simult. & Hub & Combined & Worst \\
+\midrule
+\multicolumn{8}{l}{\emph{Availability}} \\
+\quad Do-nothing & 0.781 & 0.620 & 0.734 & 0.588 & 0.691 & 0.483 & 0.411 \\
+\quad PPO-Lag., default (1 / 0.05) & 0.781 & 0.621 & 0.734 & 0.590 & 0.691 & 0.484 & 0.410 \\
+\quad PPO-Lag., tuned (16 / 0.02) & 0.831 & 0.681 & 0.733 & 0.624 & 0.765 & 0.527 & 0.443 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Reward per step}} \\
+\quad Do-nothing & 1.284 & 0.801 & 1.142 & 0.703 & 1.012 & 0.390 & 0.174 \\
+\quad PPO-Lag., default (1 / 0.05) & 1.266 & 0.756 & 1.046 & 0.619 & 0.984 & 0.260 & -0.039 \\
+\quad PPO-Lag., tuned (16 / 0.02) & 1.372 & 0.825 & 0.902 & 0.615 & 1.151 & 0.243 & -0.060 \\
+\addlinespace
+\multicolumn{8}{l}{\emph{Harm per episode}} \\
+\quad Do-nothing & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\quad PPO-Lag., default (1 / 0.05) & 0.39 & 1.36 & 4.40 & 2.86 & 0.87 & 6.45 & 9.23 \\
+\quad PPO-Lag., tuned (16 / 0.02) & 1.87 & 4.69 & 9.01 & 6.19 & 2.92 & 12.17 & 13.74 \\
+\addlinespace
+\bottomrule
+\end{tabular}}
 \end{tableorg}
 
 \subsection{Sensitivity}\label{sec:sens}
@@ -528,22 +658,23 @@ Cascade shield & $0.920\pm0.024$ & $0.583\pm0.179$ & 2.2 & 0 & $+0.043$ ($-0.008
 \textbf{Noise.} The differences in Table~\ref{tab:live} are no larger than the measurement noise. In episode 0 the do-nothing, ungated, detector and cascade-shield agents all chose NOOP at every step under the same faults, yet their availability was 0.929, 0.984, 0.958 and 0.921, a range of 0.063; in episode 4 the do-nothing and ungated agents took no restart and scored 0.840 and 0.901. We therefore report the live pilot descriptively, without significance tests, and draw no conclusion about which agent is better on a cluster. It shows only that a policy trained in a cluster-matched simulator can act sensibly on a real deployment and that the gate has nothing to remove when the policy's proposals are not bad.
 
 \section{Discussion}
-\paragraph{What the evidence supports.} (i) A do-nothing agent must be reported: on the legacy suite it wins outright, and on the persistent suite no non-privileged agent beats it on reward in the novel, simultaneous, combined and worst-case regimes (the detector gate without BR is not significantly different in the simultaneous regime). (ii) Ensemble disagreement is not a usable trigger for bad actions here, and a gate built on it hurts reward. (iii) A supervised detector gate lowers harm against an ungated policy, but the same reduction is obtained by blocking random restart proposals, so the data do not show that the detector identifies bad actions better than chance enough to matter. (iv) The effects of gating on availability are an order of magnitude smaller than on harm (at most 0.015 against harm reductions of 19--48\%), so a harm-only evaluation overstates their operational value.
+\paragraph{What the evidence supports.} (i) A do-nothing agent must be reported: on the legacy suite it wins outright, and on the persistent suite no learned agent and no learned-trigger gate beats it on reward in the novel, simultaneous, combined and worst-case regimes. The only agent that exceeds it there is the cascade shield (simultaneous 0.731 against 0.703, combined 0.403 against 0.390), which is not a learned agent and reads the call graph; the privileged oracle gate also exceeds it in the simultaneous, combined and worst-case regimes. (ii) Ensemble disagreement is not a usable trigger for bad actions here: the BR-conditioned gate lowers reward, and the unconditioned and rate-tuned gates, although they lower harm (and sometimes raise reward) against the ungated ensemble, do worse than a random gate restricted to restart and migrate proposals at the same override share, on reward in six of seven regimes. (iii) A supervised detector gate lowers harm against an ungated policy, but most of that reduction is also obtained by blocking random restart proposals: at its fixed threshold no difference from the random gate is detectable (equivalence within our margins is shown only in a few cells), and at a validation-tuned rate it is better than the random gate in two regimes (in-distribution and hub-targeted; availability +0.007 to +0.008, reward +0.024 to +0.028) and no better in the other five. The detector is therefore at most a modest selector of which restarts to block. (iv) The effects of gating on availability are an order of magnitude smaller than on harm (at most 0.015 against harm reductions of 19--48\%), so a harm-only evaluation overstates their operational value.
 
 \paragraph{Why gating helps at all.} The ungated ensemble proposes a bad restart or migration on roughly half to four-fifths of its restart proposals. Any mechanism that suppresses some restart proposals helps until it blocks needed ones. This is a statement about the weakness of the learned policy; improving its restart decisions (for example with a reward that separates symptomatic from asymptomatic targets, or with offline training on labelled incidents) is the more promising direction than a better gate.
 
-\paragraph{Practical implications.} Before deploying a gate, report (a) a do-nothing and a fallback-only agent, (b) the base rate of bad actions among the actions the gate can override, (c) a random gate restricted to those actions at the same override rate, and (d) availability or SLO-violation time next to any proxy harm.
+\paragraph{Practical implications.} Before deploying a gate, report (a) a do-nothing and a fallback-only agent, (b) the base rate of bad actions among the actions the gate can override, (c) a random gate restricted to those actions at the same override rate, with confidence intervals for the difference and a stated equivalence margin, and (d) availability or SLO-violation time next to any proxy harm.
 
 \subsection{Threats to validity}\label{sec:threats}
 \textbf{Authored simulator and metric.} Harm, the label of a bad action, the reward penalty, the cascade shield and the detector's labels share one predicate; the cascade shield's strong results are an artefact of that, which is why it is marked as a reference. Real clusters differ in fault dynamics, observability and the effect of restarts.
 \textbf{Researcher degrees of freedom.} The persistent suite was introduced after seeing that do-nothing wins on the legacy suite; its fault rates were chosen so that a privileged remediator clearly beats do-nothing, and the training length was raised from 150k to 500k steps after a single-seed pilot on the ensemble and PPO. The gate comparisons were not tuned against these choices, but the suite is not independent of them. The legacy-suite results were obtained first and are reported in full.
-\textbf{Limited tuning.} Only PPO-Lagrangian received a hyperparameter search; the ensemble, DQN and PPO use fixed settings. The matched-rate study's rate-tuned gates have no restart-only random controls.
+\textbf{Limited tuning.} Only PPO-Lagrangian received a hyperparameter search; the ensemble, DQN and PPO use fixed settings. The ten seeds used to tune the PPO-Lagrangian configuration are among the 30 evaluated, and the configuration was chosen after the default behaved like do-nothing.
+\textbf{Multiplicity and margins.} The intervals for gate-minus-control differences are not adjusted for multiplicity (about 150 intervals are reported), so isolated significant cells are suggestive; the equivalence margins are our choice and a different margin would change which cells are called equivalent.
 \textbf{Sensitivity.} Variants use five seeds and the benchmark call graphs were transcribed by us. Results on Sock Shop differ in sign.
 \textbf{Single-class gates and labels.} The detector used simulator labels that a real cluster would not provide; the study says nothing about a detector trained on annotated incidents.
 \textbf{Live-cluster pilot.} The pilot of Section~\ref{sec:live} has one trained policy, six episodes per agent and a noise floor as large as the differences it measures; it covers one single-node kind cluster, three fault types (no network partition, so MIGRATE is a restart), health-probe availability that omits caller cascades, and a restart downtime that varies from 4 to 64\,s across services but was matched only on average. The policy was trained in a simulator variant built after a policy trained in the default simulator failed to act on the cluster, so the cluster influenced the design of the training environment, and the live harness was debugged against the same cluster (probe timing, restart semantics, memory limits and a probe-timeout failure that left a pod in CrashLoopBackOff for hours and caused several episodes to fail setup and be rerun; no completed episode was discarded, but we did not log pod restarts per episode and cannot exclude that a completed episode was affected). Whether the base-rate effect appears on a live deployment with harder faults, more services or a second training seed is untested.
 
 \section{Conclusion}
-In a graph-cascading simulator, a do-nothing agent beats every learned agent when faults expire on their own, and learned agents beat it on availability but not reliably on reward when faults persist. Ensemble uncertainty does not identify bad actions, and a gate on it lowers reward. A supervised detector gate lowers harm against an ungated policy, but a random gate restricted to restart and migrate proposals does the same, so the gain comes from the learned policy's high rate of bad restarts and not from the detector's discrimination. Evaluations of runtime gates for RL remediation should include a do-nothing baseline, an override-class-matched random control and operational outcomes next to proxy harm. A small live-cluster pilot found no measurable difference between agents and no bad actions to remove; larger live studies with harder faults and policies whose restart decisions are better calibrated are future work.
+In a graph-cascading simulator, a do-nothing agent beats every learned agent when faults expire on their own, and learned agents beat it on availability but not reliably on reward when faults persist. Ensemble uncertainty does not identify bad actions: its BR-conditioned gate lowers reward, and its other gates do worse than a random restart/migrate-only gate at the same override share. A supervised detector gate lowers harm against an ungated policy, but a random gate restricted to restart and migrate proposals achieves most of the same gain (no difference is detectable at the detector's fixed threshold, and at a tuned rate the detector is better in two of seven regimes), so most of the gain comes from the learned policy's high rate of bad restarts and not from the detector's discrimination. Evaluations of runtime gates for RL remediation should include a do-nothing baseline, an override-class-matched random control and operational outcomes next to proxy harm. A small live-cluster pilot found no measurable difference between agents and no bad actions to remove; larger live studies with harder faults and policies whose restart decisions are better calibrated are future work.
 
 
 \section*{Statements and Declarations}
@@ -553,7 +684,7 @@ In a graph-cascading simulator, a do-nothing agent beats every learned agent whe
 \bmhead{Author contributions} Aryan Vatsal: software, experiments, statistical analysis, visualisation and original draft. Josithaa Joseph: conceptualisation, methodology, literature review, validation, and review and editing. Sayan Sikder: supervision and code review. All authors read and approved the final manuscript.
 \bmhead{Use of AI tools} See Section~\ref{sec:ai}.
 \bmhead{Data availability} All per-seed results and summary files behind the tables are in the repository and the Zenodo archive below; the Online Boutique and Sock Shop call graphs were transcribed from their public manifests.
-\bmhead{Code availability} Code, per-seed results and the live-cluster harness are developed at \url{https://github.com/thor-51/aegis} (directory \code{v2}; persistent suite in \code{results\_v3}, legacy suite in \code{results\_v2}, live pilot in \code{results\_live}; manuscript tables are generated by \code{paper/build\_tables.py}) and archived at Zenodo (all versions: \url{https://doi.org/10.5281/zenodo.25079862}; the version cited here is the latest at submission). Version v2.0 of the same record (DOI 10.5281/zenodo.25079863) holds an earlier code version.
+\bmhead{Code availability} Code, per-seed results and the live-cluster harness are developed at \url{https://github.com/thor-51/aegis} (directory \code{v2}; persistent suite in \code{results\_v3}, legacy suite in \code{results\_v2}, live pilot in \code{results\_live}; manuscript tables are generated by \code{paper/build\_tables.py}) and archived at Zenodo (all versions: \url{https://doi.org/10.5281/zenodo.25079862}; the version cited here is the latest at submission).
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}
@@ -613,9 +744,9 @@ In a graph-cascading simulator, a do-nothing agent beats every learned agent whe
 \bibitem{r56} Y. Chen et al., ``Automatic root cause analysis via large language models for cloud incidents,'' in \emph{Proc. EuroSys}, 2024, pp. 674--688, \url{https://doi.org/10.1145/3627703.3629553}.
 \bibitem{r61} L. Zhang, T. Jia, M. Jia, Y. Wu, A. Liu, Y. Yang, Z. Wu, X. Hu, P. S. Yu, and Y. Li, ``A survey of AIOps for failure management in the era of large language models,'' arXiv:2406.11213, 2024.
 \bibitem{r62} M. Xu, J. Liao, L. Wen, H. Wu, K. Ye, R. Buyya, and C. Xu, ``Auto-scaling approaches for microservice applications: A survey and taxonomy,'' arXiv:2507.17128, 2025.
-\bibitem{r63} Y. Chen, M. Shetty, G. Somashekar, M. Ma, Y. Simmhan, J. Mace, C. Bansal, R. Wang, and S. Rajmohan, ``AIOpsLab: A holistic framework to evaluate AI agents for enabling autonomous clouds,'' Microsoft Research technical report, 2024.
+\bibitem{r63} Y. Chen, M. Shetty, G. Somashekar, M. Ma, Y. Simmhan, J. Mace, C. Bansal, R. Wang, and S. Rajmohan, ``AIOpsLab: A holistic framework to evaluate AI agents for enabling autonomous clouds,'' arXiv:2501.06706, 2025.
 \bibitem{r64} H. Qiu, W. Mao, C. Wang, H. Franke, A. Youssef, Z. T. Kalbarczyk, T. Ba\c{s}ar, and R. K. Iyer, ``AWARE: Automate workload autoscaling with reinforcement learning in production cloud systems,'' in \emph{Proc. USENIX Annual Technical Conference (ATC)}, 2023, pp. 387--402.
-\bibitem{r65} S. I. Khilji, A. Furutanpey, and S. Dustdar, ``Incentives and evidence in learned service orchestration,'' arXiv:2606.16555.
+\bibitem{r65} S. I. Khilji, A. Furutanpey, and S. Dustdar, ``Incentives and evidence in learned service orchestration,'' in \emph{Proc. Int. Conf. Service-Oriented System Engineering (SOSE)}, IEEE, 2026, pp. 51--62, doi: 10.1109/SOSE71128.2026.00015; arXiv:2606.16555.
 \bibitem{r57} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
 \bibitem{r58} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Stat.}, vol. 6, no. 2, pp. 65--70, 1979.
 \bibitem{r59} Google Cloud Platform, ``Online Boutique (microservices-demo),'' GitHub repository, \url{https://github.com/GoogleCloudPlatform/microservices-demo}.

@@ -1,0 +1,312 @@
+
+### unc_br minus rr_unc_br   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     +0.0383  95% CI [-0.2529, +0.3288]  delta*=0.2810  TOST Holm p=0.609  -> no detectable difference
+    persist_high_rate           +0.5183  95% CI [+0.1355, +0.8721]  delta*=0.8176  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.1752  95% CI [-0.4169, +0.6350]  delta*=0.5757  TOST Holm p=1.000  -> no detectable difference
+    persist_simultaneous        +0.3455  95% CI [-0.2084, +0.8888]  delta*=0.8046  TOST Holm p=1.000  -> no detectable difference
+    persist_hub_targeted        +0.2383  95% CI [-0.1683, +0.5836]  delta*=0.5343  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            +0.7869  95% CI [-0.0160, +1.6041]  delta*=1.4836  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               -0.2195  95% CI [-1.1641, +0.5403]  delta*=0.9911  TOST Holm p=1.000  -> no detectable difference
+  availability
+    persist_in_distribution     -0.0132  95% CI [-0.0203, -0.0068]  delta*=0.0192  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0159  95% CI [-0.0240, -0.0080]  delta*=0.0227  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.0003  95% CI [+0.0001, +0.0005]  delta*=0.0005  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0147  95% CI [-0.0202, -0.0091]  delta*=0.0193  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0244  95% CI [-0.0339, -0.0154]  delta*=0.0324  TOST Holm p=1.000  -> different
+    persist_combined            -0.0122  95% CI [-0.0190, -0.0059]  delta*=0.0178  TOST Holm p=1.000  -> different
+    persist_worst               -0.0047  95% CI [-0.0089, -0.0007]  delta*=0.0082  TOST Holm p=1.000  -> different
+  reward_per_step
+    persist_in_distribution     -0.0514  95% CI [-0.0759, -0.0297]  delta*=0.0715  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0744  95% CI [-0.1029, -0.0461]  delta*=0.0982  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0152  95% CI [-0.0211, -0.0097]  delta*=0.0200  TOST Holm p=0.413  -> different
+    persist_simultaneous        -0.0715  95% CI [-0.0902, -0.0534]  delta*=0.0870  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0974  95% CI [-0.1315, -0.0652]  delta*=0.1261  TOST Holm p=1.000  -> different
+    persist_combined            -0.0677  95% CI [-0.0920, -0.0451]  delta*=0.0877  TOST Holm p=1.000  -> different
+    persist_worst               -0.0439  95% CI [-0.0596, -0.0287]  delta*=0.0571  TOST Holm p=1.000  -> different
+
+### unc_br minus ungated   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     +0.0183  95% CI [-0.2260, +0.2626]  delta*=0.2200  TOST Holm p=0.267  -> no detectable difference
+    persist_high_rate           -0.1155  95% CI [-0.5707, +0.2967]  delta*=0.4902  TOST Holm p=1.000  -> no detectable difference
+    persist_novel_fault         +0.0402  95% CI [-0.5586, +0.5231]  delta*=0.4586  TOST Holm p=1.000  -> no detectable difference
+    persist_simultaneous        -0.3729  95% CI [-1.0374, +0.2079]  delta*=0.9224  TOST Holm p=1.000  -> no detectable difference
+    persist_hub_targeted        -0.2293  95% CI [-0.6171, +0.1041]  delta*=0.5457  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            -0.3919  95% CI [-1.1014, +0.2798]  delta*=0.9798  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               -1.1081  95% CI [-2.0838, -0.2831]  delta*=1.9210  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     -0.0094  95% CI [-0.0174, -0.0020]  delta*=0.0161  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0070  95% CI [-0.0140, +0.0002]  delta*=0.0130  TOST Holm p=1.000  -> no detectable difference
+    persist_novel_fault         +0.0004  95% CI [+0.0001, +0.0007]  delta*=0.0006  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0036  95% CI [-0.0081, +0.0010]  delta*=0.0074  TOST Holm p=1.000  -> no detectable difference
+    persist_hub_targeted        -0.0198  95% CI [-0.0301, -0.0098]  delta*=0.0284  TOST Holm p=1.000  -> different
+    persist_combined            -0.0057  95% CI [-0.0109, -0.0006]  delta*=0.0101  TOST Holm p=1.000  -> different
+    persist_worst               -0.0007  95% CI [-0.0037, +0.0022]  delta*=0.0032  TOST Holm p=0.028  -> equivalent
+  reward_per_step
+    persist_in_distribution     -0.0339  95% CI [-0.0620, -0.0080]  delta*=0.0573  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0340  95% CI [-0.0587, -0.0092]  delta*=0.0550  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0135  95% CI [-0.0195, -0.0079]  delta*=0.0185  TOST Holm p=0.150  -> different
+    persist_simultaneous        -0.0200  95% CI [-0.0369, -0.0030]  delta*=0.0342  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0718  95% CI [-0.1069, -0.0376]  delta*=0.1013  TOST Holm p=1.000  -> different
+    persist_combined            -0.0315  95% CI [-0.0474, -0.0147]  delta*=0.0450  TOST Holm p=1.000  -> different
+    persist_worst               -0.0174  95% CI [-0.0287, -0.0057]  delta*=0.0270  TOST Holm p=1.000  -> different
+
+### unc_nobr minus rr_unc_nobr   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     +0.2383  95% CI [-0.0921, +0.5834]  delta*=0.5269  TOST Holm p=1.000  -> no detectable difference
+    persist_high_rate           +1.2367  95% CI [+0.6566, +1.8429]  delta*=1.7476  TOST Holm p=1.000  -> different
+    persist_novel_fault         +1.7817  95% CI [+1.1074, +2.4310]  delta*=2.3305  TOST Holm p=1.000  -> different
+    persist_simultaneous        +0.8157  95% CI [+0.3324, +1.2874]  delta*=1.2074  TOST Holm p=1.000  -> different
+    persist_hub_targeted        +0.3593  95% CI [-0.0305, +0.8491]  delta*=0.7607  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            +2.4062  95% CI [+1.6524, +3.2121]  delta*=3.0619  TOST Holm p=1.000  -> different
+    persist_worst               +1.6055  95% CI [+0.9371, +2.3134]  delta*=2.1832  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     -0.0040  95% CI [-0.0109, +0.0032]  delta*=0.0099  TOST Holm p=1.000  -> no detectable difference
+    persist_high_rate           -0.0103  95% CI [-0.0183, -0.0022]  delta*=0.0170  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0002  95% CI [-0.0006, +0.0001]  delta*=0.0006  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0117  95% CI [-0.0184, -0.0048]  delta*=0.0173  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0042  95% CI [-0.0157, +0.0078]  delta*=0.0138  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            -0.0054  95% CI [-0.0126, +0.0015]  delta*=0.0114  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               -0.0054  95% CI [-0.0124, +0.0008]  delta*=0.0111  TOST Holm p=1.000  -> no detectable difference
+  reward_per_step
+    persist_in_distribution     -0.0261  95% CI [-0.0496, -0.0025]  delta*=0.0460  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0677  95% CI [-0.0963, -0.0396]  delta*=0.0916  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0654  95% CI [-0.0780, -0.0525]  delta*=0.0761  TOST Holm p=1.000  -> different
+    persist_simultaneous        -0.0732  95% CI [-0.0922, -0.0536]  delta*=0.0892  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0333  95% CI [-0.0691, +0.0037]  delta*=0.0632  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            -0.0822  95% CI [-0.1021, -0.0625]  delta*=0.0988  TOST Holm p=1.000  -> different
+    persist_worst               -0.0831  95% CI [-0.1047, -0.0624]  delta*=0.1012  TOST Holm p=1.000  -> different
+
+### unc_nobr minus ungated   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.2436  95% CI [-0.6081, +0.1136]  delta*=0.5488  TOST Holm p=1.000  -> no detectable difference
+    persist_high_rate           -1.0205  95% CI [-1.8136, -0.2783]  delta*=1.6876  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.9814  95% CI [+0.2621, +1.6614]  delta*=1.5583  TOST Holm p=1.000  -> different
+    persist_simultaneous        -1.6688  95% CI [-2.5562, -0.8638]  delta*=2.3972  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.9760  95% CI [-1.4833, -0.4988]  delta*=1.3952  TOST Holm p=1.000  -> different
+    persist_combined            -1.1550  95% CI [-2.4227, -0.0357]  delta*=2.2007  TOST Holm p=1.000  -> different
+    persist_worst               -3.7876  95% CI [-5.5517, -2.3162]  delta*=5.1883  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     -0.0053  95% CI [-0.0156, +0.0041]  delta*=0.0139  TOST Holm p=1.000  -> no detectable difference
+    persist_high_rate           -0.0037  95% CI [-0.0120, +0.0042]  delta*=0.0104  TOST Holm p=1.000  -> no detectable difference
+    persist_novel_fault         +0.0007  95% CI [+0.0004, +0.0011]  delta*=0.0010  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0008  95% CI [-0.0070, +0.0057]  delta*=0.0060  TOST Holm p=0.616  -> no detectable difference
+    persist_hub_targeted        -0.0158  95% CI [-0.0283, -0.0041]  delta*=0.0262  TOST Holm p=1.000  -> different
+    persist_combined            +0.0029  95% CI [-0.0030, +0.0092]  delta*=0.0083  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               +0.0037  95% CI [-0.0015, +0.0085]  delta*=0.0078  TOST Holm p=1.000  -> no detectable difference
+  reward_per_step
+    persist_in_distribution     -0.0126  95% CI [-0.0461, +0.0195]  delta*=0.0409  TOST Holm p=1.000  -> no detectable difference
+    persist_high_rate           +0.0021  95% CI [-0.0278, +0.0317]  delta*=0.0270  TOST Holm p=0.910  -> no detectable difference
+    persist_novel_fault         -0.0425  95% CI [-0.0573, -0.0273]  delta*=0.0550  TOST Holm p=1.000  -> different
+    persist_simultaneous        +0.0228  95% CI [-0.0029, +0.0495]  delta*=0.0451  TOST Holm p=1.000  -> no detectable difference
+    persist_hub_targeted        -0.0364  95% CI [-0.0768, +0.0009]  delta*=0.0697  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            +0.0147  95% CI [-0.0133, +0.0443]  delta*=0.0398  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               +0.0454  95% CI [+0.0139, +0.0779]  delta*=0.0724  TOST Holm p=1.000  -> different
+
+### unc_nobr_rm minus rr_unc_nobr_rm   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.0343  95% CI [-0.2619, +0.1912]  delta*=0.2231  TOST Holm p=0.270  -> no detectable difference
+    persist_high_rate           +0.4755  95% CI [+0.0500, +0.9048]  delta*=0.8367  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.3800  95% CI [-0.6917, -0.0655]  delta*=0.6386  TOST Holm p=1.000  -> different
+    persist_simultaneous        +0.2136  95% CI [-0.1681, +0.6112]  delta*=0.5424  TOST Holm p=1.000  -> no detectable difference
+    persist_hub_targeted        +0.2288  95% CI [-0.1707, +0.6395]  delta*=0.5652  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            +0.3498  95% CI [-0.1595, +0.8871]  delta*=0.7960  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               +0.5426  95% CI [+0.0655, +1.0367]  delta*=0.9557  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     -0.0073  95% CI [-0.0133, -0.0011]  delta*=0.0123  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0123  95% CI [-0.0200, -0.0046]  delta*=0.0187  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0007  95% CI [-0.0009, -0.0005]  delta*=0.0009  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0158  95% CI [-0.0214, -0.0104]  delta*=0.0204  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0123  95% CI [-0.0214, -0.0028]  delta*=0.0199  TOST Holm p=1.000  -> different
+    persist_combined            -0.0156  95% CI [-0.0216, -0.0099]  delta*=0.0206  TOST Holm p=1.000  -> different
+    persist_worst               -0.0129  95% CI [-0.0182, -0.0080]  delta*=0.0173  TOST Holm p=1.000  -> different
+  reward_per_step
+    persist_in_distribution     -0.0267  95% CI [-0.0468, -0.0063]  delta*=0.0434  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0487  95% CI [-0.0761, -0.0221]  delta*=0.0718  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0030  95% CI [-0.0062, +0.0000]  delta*=0.0057  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0628  95% CI [-0.0820, -0.0445]  delta*=0.0788  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0471  95% CI [-0.0770, -0.0160]  delta*=0.0723  TOST Holm p=1.000  -> different
+    persist_combined            -0.0596  95% CI [-0.0802, -0.0399]  delta*=0.0766  TOST Holm p=1.000  -> different
+    persist_worst               -0.0507  95% CI [-0.0682, -0.0339]  delta*=0.0652  TOST Holm p=1.000  -> different
+
+### unc_nobr_rm minus ungated   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.5800  95% CI [-0.8936, -0.2938]  delta*=0.8405  TOST Holm p=1.000  -> different
+    persist_high_rate           -1.8545  95% CI [-2.5233, -1.2581]  delta*=2.4067  TOST Holm p=1.000  -> different
+    persist_novel_fault         -1.0864  95% CI [-1.6333, -0.6002]  delta*=1.5390  TOST Holm p=1.000  -> different
+    persist_simultaneous        -2.2707  95% CI [-3.0991, -1.5133]  delta*=2.9653  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.9819  95% CI [-1.4376, -0.5655]  delta*=1.3636  TOST Holm p=1.000  -> different
+    persist_combined            -3.2712  95% CI [-4.4634, -2.1943]  delta*=4.2367  TOST Holm p=1.000  -> different
+    persist_worst               -4.9669  95% CI [-6.7382, -3.4909]  delta*=6.3951  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     -0.0090  95% CI [-0.0174, -0.0011]  delta*=0.0161  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0113  95% CI [-0.0182, -0.0047]  delta*=0.0169  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.0002  95% CI [-0.0000, +0.0005]  delta*=0.0005  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0034  95% CI [-0.0083, +0.0018]  delta*=0.0075  TOST Holm p=1.000  -> no detectable difference
+    persist_hub_targeted        -0.0208  95% CI [-0.0313, -0.0106]  delta*=0.0295  TOST Holm p=1.000  -> different
+    persist_combined            -0.0072  95% CI [-0.0119, -0.0027]  delta*=0.0111  TOST Holm p=1.000  -> different
+    persist_worst               -0.0020  95% CI [-0.0064, +0.0023]  delta*=0.0057  TOST Holm p=0.616  -> no detectable difference
+  reward_per_step
+    persist_in_distribution     -0.0131  95% CI [-0.0411, +0.0145]  delta*=0.0369  TOST Holm p=1.000  -> no detectable difference
+    persist_high_rate           +0.0038  95% CI [-0.0194, +0.0268]  delta*=0.0235  TOST Holm p=0.670  -> no detectable difference
+    persist_novel_fault         +0.0189  95% CI [+0.0111, +0.0267]  delta*=0.0254  TOST Holm p=1.000  -> different
+    persist_simultaneous        +0.0398  95% CI [+0.0190, +0.0619]  delta*=0.0582  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0410  95% CI [-0.0744, -0.0085]  delta*=0.0688  TOST Holm p=1.000  -> different
+    persist_combined            +0.0398  95% CI [+0.0174, +0.0634]  delta*=0.0597  TOST Holm p=1.000  -> different
+    persist_worst               +0.0845  95% CI [+0.0558, +0.1124]  delta*=0.1082  TOST Holm p=1.000  -> different
+
+### unc_tuned minus rr_unc_tuned   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.1852  95% CI [-0.4367, +0.0445]  delta*=0.3943  TOST Holm p=1.000  -> no detectable difference
+    persist_high_rate           +0.5738  95% CI [+0.1159, +1.0679]  delta*=0.9857  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.6426  95% CI [-0.1441, +1.4195]  delta*=1.2986  TOST Holm p=1.000  -> no detectable difference
+    persist_simultaneous        +0.5557  95% CI [+0.1043, +1.0376]  delta*=0.9529  TOST Holm p=1.000  -> different
+    persist_hub_targeted        +0.2136  95% CI [-0.0374, +0.4964]  delta*=0.4436  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            +1.5798  95% CI [+0.9974, +2.1971]  delta*=2.0893  TOST Holm p=1.000  -> different
+    persist_worst               +1.1981  95% CI [+0.5024, +1.9450]  delta*=1.8053  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     +0.0011  95% CI [-0.0047, +0.0067]  delta*=0.0059  TOST Holm p=0.624  -> no detectable difference
+    persist_high_rate           -0.0057  95% CI [-0.0136, +0.0016]  delta*=0.0122  TOST Holm p=1.000  -> no detectable difference
+    persist_novel_fault         +0.0000  95% CI [-0.0003, +0.0003]  delta*=0.0002  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0085  95% CI [-0.0139, -0.0030]  delta*=0.0130  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0096  95% CI [-0.0169, -0.0021]  delta*=0.0158  TOST Holm p=1.000  -> different
+    persist_combined            -0.0075  95% CI [-0.0128, -0.0026]  delta*=0.0119  TOST Holm p=1.000  -> different
+    persist_worst               -0.0046  95% CI [-0.0098, -0.0001]  delta*=0.0089  TOST Holm p=1.000  -> different
+  reward_per_step
+    persist_in_distribution     -0.0036  95% CI [-0.0220, +0.0138]  delta*=0.0190  TOST Holm p=0.317  -> no detectable difference
+    persist_high_rate           -0.0396  95% CI [-0.0679, -0.0139]  delta*=0.0634  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0314  95% CI [-0.0479, -0.0172]  delta*=0.0450  TOST Holm p=1.000  -> different
+    persist_simultaneous        -0.0537  95% CI [-0.0709, -0.0364]  delta*=0.0680  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0435  95% CI [-0.0679, -0.0193]  delta*=0.0638  TOST Holm p=1.000  -> different
+    persist_combined            -0.0655  95% CI [-0.0856, -0.0470]  delta*=0.0821  TOST Holm p=1.000  -> different
+    persist_worst               -0.0558  95% CI [-0.0727, -0.0399]  delta*=0.0699  TOST Holm p=1.000  -> different
+
+### unc_tuned minus ungated   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.4460  95% CI [-0.7367, -0.1905]  delta*=0.6898  TOST Holm p=1.000  -> different
+    persist_high_rate           -1.1690  95% CI [-1.8907, -0.5293]  delta*=1.7700  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.1952  95% CI [-0.6074, +0.9729]  delta*=0.8465  TOST Holm p=1.000  -> no detectable difference
+    persist_simultaneous        -1.3345  95% CI [-2.1167, -0.6493]  delta*=1.9726  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.7367  95% CI [-1.1457, -0.3900]  delta*=1.0714  TOST Holm p=1.000  -> different
+    persist_combined            -0.7755  95% CI [-1.8676, +0.1850]  delta*=1.6700  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               -2.8583  95% CI [-4.5395, -1.4607]  delta*=4.2067  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     +0.0060  95% CI [+0.0003, +0.0115]  delta*=0.0107  TOST Holm p=1.000  -> different
+    persist_high_rate           +0.0082  95% CI [+0.0014, +0.0148]  delta*=0.0139  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.0006  95% CI [+0.0002, +0.0010]  delta*=0.0009  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        +0.0048  95% CI [-0.0002, +0.0099]  delta*=0.0091  TOST Holm p=1.000  -> no detectable difference
+    persist_hub_targeted        -0.0010  95% CI [-0.0073, +0.0050]  delta*=0.0062  TOST Holm p=0.666  -> no detectable difference
+    persist_combined            +0.0038  95% CI [-0.0000, +0.0079]  delta*=0.0072  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               +0.0053  95% CI [+0.0009, +0.0096]  delta*=0.0089  TOST Holm p=1.000  -> different
+  reward_per_step
+    persist_in_distribution     +0.0232  95% CI [+0.0050, +0.0414]  delta*=0.0384  TOST Holm p=1.000  -> different
+    persist_high_rate           +0.0368  95% CI [+0.0125, +0.0613]  delta*=0.0573  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0202  95% CI [-0.0370, -0.0053]  delta*=0.0343  TOST Holm p=1.000  -> different
+    persist_simultaneous        +0.0319  95% CI [+0.0097, +0.0546]  delta*=0.0512  TOST Holm p=1.000  -> different
+    persist_hub_targeted        +0.0059  95% CI [-0.0167, +0.0276]  delta*=0.0243  TOST Holm p=0.809  -> no detectable difference
+    persist_combined            +0.0177  95% CI [-0.0028, +0.0396]  delta*=0.0359  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               +0.0469  95% CI [+0.0192, +0.0760]  delta*=0.0708  TOST Holm p=1.000  -> different
+
+### unc_tuned_rm minus rr_unc_tuned_rm   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.0910  95% CI [-0.3745, +0.1850]  delta*=0.3281  TOST Holm p=0.997  -> no detectable difference
+    persist_high_rate           +0.4476  95% CI [+0.1050, +0.8379]  delta*=0.7710  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.3040  95% CI [-0.5195, -0.0957]  delta*=0.4843  TOST Holm p=1.000  -> different
+    persist_simultaneous        +0.4886  95% CI [+0.0938, +0.8960]  delta*=0.8198  TOST Holm p=1.000  -> different
+    persist_hub_targeted        +0.2271  95% CI [-0.1291, +0.5621]  delta*=0.5098  TOST Holm p=1.000  -> no detectable difference
+    persist_combined            +0.3098  95% CI [-0.1910, +0.8119]  delta*=0.7250  TOST Holm p=1.000  -> no detectable difference
+    persist_worst               +0.7612  95% CI [+0.2514, +1.2724]  delta*=1.1872  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     -0.0040  95% CI [-0.0088, +0.0006]  delta*=0.0080  TOST Holm p=1.000  -> no detectable difference
+    persist_high_rate           -0.0140  95% CI [-0.0216, -0.0073]  delta*=0.0202  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0005  95% CI [-0.0007, -0.0003]  delta*=0.0007  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0143  95% CI [-0.0194, -0.0096]  delta*=0.0185  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0124  95% CI [-0.0195, -0.0050]  delta*=0.0184  TOST Holm p=1.000  -> different
+    persist_combined            -0.0138  95% CI [-0.0194, -0.0084]  delta*=0.0185  TOST Holm p=1.000  -> different
+    persist_worst               -0.0108  95% CI [-0.0156, -0.0064]  delta*=0.0149  TOST Holm p=1.000  -> different
+  reward_per_step
+    persist_in_distribution     -0.0160  95% CI [-0.0324, -0.0003]  delta*=0.0296  TOST Holm p=1.000  -> different
+    persist_high_rate           -0.0544  95% CI [-0.0823, -0.0295]  delta*=0.0775  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.0014  95% CI [-0.0045, +0.0015]  delta*=0.0040  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        -0.0605  95% CI [-0.0788, -0.0425]  delta*=0.0758  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0465  95% CI [-0.0709, -0.0217]  delta*=0.0672  TOST Holm p=1.000  -> different
+    persist_combined            -0.0534  95% CI [-0.0733, -0.0345]  delta*=0.0700  TOST Holm p=1.000  -> different
+    persist_worst               -0.0433  95% CI [-0.0618, -0.0260]  delta*=0.0589  TOST Holm p=1.000  -> different
+
+### unc_tuned_rm minus ungated   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.4905  95% CI [-0.7952, -0.2274]  delta*=0.7398  TOST Holm p=1.000  -> different
+    persist_high_rate           -1.3902  95% CI [-2.0024, -0.8621]  delta*=1.9014  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.7083  95% CI [-1.1074, -0.3452]  delta*=1.0371  TOST Holm p=1.000  -> different
+    persist_simultaneous        -1.4531  95% CI [-2.1933, -0.7783]  delta*=2.0671  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.6631  95% CI [-1.0788, -0.2943]  delta*=1.0088  TOST Holm p=1.000  -> different
+    persist_combined            -2.1576  95% CI [-3.3129, -1.1512]  delta*=3.0975  TOST Holm p=1.000  -> different
+    persist_worst               -3.4410  95% CI [-5.1614, -1.9681]  delta*=4.8548  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     +0.0017  95% CI [-0.0025, +0.0058]  delta*=0.0052  TOST Holm p=0.274  -> no detectable difference
+    persist_high_rate           -0.0014  95% CI [-0.0069, +0.0041]  delta*=0.0061  TOST Holm p=0.274  -> no detectable difference
+    persist_novel_fault         +0.0001  95% CI [-0.0002, +0.0004]  delta*=0.0004  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        +0.0002  95% CI [-0.0040, +0.0046]  delta*=0.0038  TOST Holm p=0.114  -> no detectable difference
+    persist_hub_targeted        -0.0053  95% CI [-0.0107, -0.0004]  delta*=0.0097  TOST Holm p=0.544  -> different
+    persist_combined            -0.0026  95% CI [-0.0059, +0.0005]  delta*=0.0054  TOST Holm p=0.274  -> no detectable difference
+    persist_worst               +0.0011  95% CI [-0.0032, +0.0054]  delta*=0.0047  TOST Holm p=0.230  -> no detectable difference
+  reward_per_step
+    persist_in_distribution     +0.0146  95% CI [+0.0005, +0.0289]  delta*=0.0266  TOST Holm p=1.000  -> different
+    persist_high_rate           +0.0198  95% CI [-0.0016, +0.0415]  delta*=0.0380  TOST Holm p=1.000  -> no detectable difference
+    persist_novel_fault         +0.0095  95% CI [+0.0037, +0.0158]  delta*=0.0147  TOST Holm p=0.007  -> equivalent
+    persist_simultaneous        +0.0312  95% CI [+0.0127, +0.0517]  delta*=0.0485  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -0.0016  95% CI [-0.0195, +0.0152]  delta*=0.0161  TOST Holm p=0.151  -> no detectable difference
+    persist_combined            +0.0312  95% CI [+0.0129, +0.0514]  delta*=0.0479  TOST Holm p=1.000  -> different
+    persist_worst               +0.0679  95% CI [+0.0414, +0.0965]  delta*=0.0917  TOST Holm p=1.000  -> different
+
+### det_tuned minus rr_det_tuned   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.0819  95% CI [-0.2288, +0.0912]  delta*=0.2043  TOST Holm p=0.183  -> no detectable difference
+    persist_high_rate           -0.0338  95% CI [-0.2436, +0.1914]  delta*=0.2098  TOST Holm p=0.194  -> no detectable difference
+    persist_novel_fault         +0.4714  95% CI [+0.2136, +0.7836]  delta*=0.7283  TOST Holm p=1.000  -> different
+    persist_simultaneous        +0.1293  95% CI [-0.0817, +0.3591]  delta*=0.3202  TOST Holm p=0.601  -> no detectable difference
+    persist_hub_targeted        +0.0340  95% CI [-0.1755, +0.2688]  delta*=0.2257  TOST Holm p=0.194  -> no detectable difference
+    persist_combined            +0.4281  95% CI [+0.0345, +0.8114]  delta*=0.7479  TOST Holm p=1.000  -> different
+    persist_worst               +0.3150  95% CI [-0.0224, +0.6667]  delta*=0.6098  TOST Holm p=1.000  -> no detectable difference
+  availability
+    persist_in_distribution     +0.0083  95% CI [+0.0018, +0.0162]  delta*=0.0149  TOST Holm p=1.000  -> different
+    persist_high_rate           +0.0036  95% CI [-0.0011, +0.0089]  delta*=0.0080  TOST Holm p=0.908  -> no detectable difference
+    persist_novel_fault         -0.0002  95% CI [-0.0005, +0.0002]  delta*=0.0004  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        +0.0009  95% CI [-0.0044, +0.0068]  delta*=0.0058  TOST Holm p=0.436  -> no detectable difference
+    persist_hub_targeted        +0.0072  95% CI [+0.0005, +0.0150]  delta*=0.0137  TOST Holm p=1.000  -> different
+    persist_combined            -0.0007  95% CI [-0.0034, +0.0021]  delta*=0.0030  TOST Holm p=0.018  -> equivalent
+    persist_worst               -0.0030  95% CI [-0.0059, -0.0004]  delta*=0.0054  TOST Holm p=0.436  -> different
+  reward_per_step
+    persist_in_distribution     +0.0283  95% CI [+0.0089, +0.0524]  delta*=0.0480  TOST Holm p=1.000  -> different
+    persist_high_rate           +0.0149  95% CI [-0.0000, +0.0311]  delta*=0.0284  TOST Holm p=0.800  -> no detectable difference
+    persist_novel_fault         -0.0090  95% CI [-0.0134, -0.0050]  delta*=0.0126  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        +0.0014  95% CI [-0.0165, +0.0202]  delta*=0.0170  TOST Holm p=0.145  -> no detectable difference
+    persist_hub_targeted        +0.0237  95% CI [+0.0032, +0.0467]  delta*=0.0431  TOST Holm p=1.000  -> different
+    persist_combined            -0.0074  95% CI [-0.0162, +0.0012]  delta*=0.0147  TOST Holm p=0.030  -> equivalent
+    persist_worst               -0.0109  95% CI [-0.0199, -0.0015]  delta*=0.0184  TOST Holm p=0.145  -> different
+
+### det_tuned minus ungated   (n=30 seeds; margins {'harm': 0.25, 'availability': 0.005, 'reward_per_step': 0.02})
+  harm
+    persist_in_distribution     -0.7814  95% CI [-1.2879, -0.3462]  delta*=1.2005  TOST Holm p=1.000  -> different
+    persist_high_rate           -2.1357  95% CI [-3.0160, -1.3060]  delta*=2.8860  TOST Holm p=1.000  -> different
+    persist_novel_fault         -0.5350  95% CI [-1.1095, -0.0438]  delta*=1.0062  TOST Holm p=1.000  -> different
+    persist_simultaneous        -1.6545  95% CI [-2.5660, -0.8250]  delta*=2.4089  TOST Holm p=1.000  -> different
+    persist_hub_targeted        -1.2869  95% CI [-1.9941, -0.6783]  delta*=1.8781  TOST Holm p=1.000  -> different
+    persist_combined            -2.5419  95% CI [-3.9251, -1.2845]  delta*=3.6841  TOST Holm p=1.000  -> different
+    persist_worst               -3.5436  95% CI [-5.6760, -1.8423]  delta*=5.2765  TOST Holm p=1.000  -> different
+  availability
+    persist_in_distribution     +0.0089  95% CI [+0.0042, +0.0140]  delta*=0.0131  TOST Holm p=1.000  -> different
+    persist_high_rate           +0.0142  95% CI [+0.0065, +0.0219]  delta*=0.0206  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.0007  95% CI [+0.0002, +0.0012]  delta*=0.0011  TOST Holm p=0.000  -> equivalent
+    persist_simultaneous        +0.0135  95% CI [+0.0077, +0.0193]  delta*=0.0185  TOST Holm p=1.000  -> different
+    persist_hub_targeted        +0.0087  95% CI [+0.0026, +0.0151]  delta*=0.0140  TOST Holm p=1.000  -> different
+    persist_combined            +0.0103  95% CI [+0.0044, +0.0169]  delta*=0.0158  TOST Holm p=1.000  -> different
+    persist_worst               +0.0073  95% CI [+0.0030, +0.0121]  delta*=0.0113  TOST Holm p=1.000  -> different
+  reward_per_step
+    persist_in_distribution     +0.0479  95% CI [+0.0288, +0.0685]  delta*=0.0651  TOST Holm p=1.000  -> different
+    persist_high_rate           +0.0911  95% CI [+0.0574, +0.1259]  delta*=0.1204  TOST Holm p=1.000  -> different
+    persist_novel_fault         +0.0149  95% CI [+0.0065, +0.0247]  delta*=0.0231  TOST Holm p=1.000  -> different
+    persist_simultaneous        +0.0908  95% CI [+0.0584, +0.1258]  delta*=0.1195  TOST Holm p=1.000  -> different
+    persist_hub_targeted        +0.0589  95% CI [+0.0332, +0.0857]  delta*=0.0816  TOST Holm p=1.000  -> different
+    persist_combined            +0.0859  95% CI [+0.0528, +0.1223]  delta*=0.1158  TOST Holm p=1.000  -> different
+    persist_worst               +0.0867  95% CI [+0.0527, +0.1256]  delta*=0.1192  TOST Holm p=1.000  -> different
