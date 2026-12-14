@@ -1,0 +1,39 @@
+\begin{table}[t]\centering
+\caption{Tuned-rate detector gate and uncertainty gates minus matched restart/migrate-only random gates (same fallback): paired differences, confidence intervals and equivalence verdicts.}\label{tab:equivu}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Regime & $\Delta$ harm & $\Delta$ availability & $\Delta$ reward/step \\
+\midrule
+\multicolumn{4}{l}{\emph{Detector at tuned rate minus matched RM-only random}} \\
+In-dist. & -0.08\,{\tiny[-0.23, +0.09]} & +0.008\,{\tiny[+0.002, +0.016]}$^{*}$ & +0.028\,{\tiny[+0.009, +0.052]}$^{*}$ \\
+High rate & -0.03\,{\tiny[-0.24, +0.19]} & +0.004\,{\tiny[-0.001, +0.009]} & +0.015\,{\tiny[-0.000, +0.031]} \\
+Novel & +0.47\,{\tiny[+0.21, +0.78]}$^{*}$ & -0.000\,{\tiny[-0.000, +0.000]}$\equiv$ & -0.009\,{\tiny[-0.013, -0.005]}$\equiv$ \\
+Simult. & +0.13\,{\tiny[-0.08, +0.36]} & +0.001\,{\tiny[-0.004, +0.007]} & +0.001\,{\tiny[-0.016, +0.020]} \\
+Hub & +0.03\,{\tiny[-0.18, +0.27]} & +0.007\,{\tiny[+0.000, +0.015]}$^{*}$ & +0.024\,{\tiny[+0.003, +0.047]}$^{*}$ \\
+Combined & +0.43\,{\tiny[+0.03, +0.81]}$^{*}$ & -0.001\,{\tiny[-0.003, +0.002]}$\equiv$ & -0.007\,{\tiny[-0.016, +0.001]}$\equiv$ \\
+Worst & +0.31\,{\tiny[-0.02, +0.67]} & -0.003\,{\tiny[-0.006, -0.000]}$^{*}$ & -0.011\,{\tiny[-0.020, -0.001]}$^{*}$ \\
+\addlinespace
+\multicolumn{4}{l}{\emph{Uncertainty gate (no BR, RM only) minus matched RM-only random}} \\
+In-dist. & -0.03\,{\tiny[-0.26, +0.19]} & -0.007\,{\tiny[-0.013, -0.001]}$^{*}$ & -0.027\,{\tiny[-0.047, -0.006]}$^{*}$ \\
+High rate & +0.48\,{\tiny[+0.05, +0.90]}$^{*}$ & -0.012\,{\tiny[-0.020, -0.005]}$^{*}$ & -0.049\,{\tiny[-0.076, -0.022]}$^{*}$ \\
+Novel & -0.38\,{\tiny[-0.69, -0.07]}$^{*}$ & -0.001\,{\tiny[-0.001, -0.000]}$\equiv$ & -0.003\,{\tiny[-0.006, +0.000]}$\equiv$ \\
+Simult. & +0.21\,{\tiny[-0.17, +0.61]} & -0.016\,{\tiny[-0.021, -0.010]}$^{*}$ & -0.063\,{\tiny[-0.082, -0.044]}$^{*}$ \\
+Hub & +0.23\,{\tiny[-0.17, +0.64]} & -0.012\,{\tiny[-0.021, -0.003]}$^{*}$ & -0.047\,{\tiny[-0.077, -0.016]}$^{*}$ \\
+Combined & +0.35\,{\tiny[-0.16, +0.89]} & -0.016\,{\tiny[-0.022, -0.010]}$^{*}$ & -0.060\,{\tiny[-0.080, -0.040]}$^{*}$ \\
+Worst & +0.54\,{\tiny[+0.07, +1.04]}$^{*}$ & -0.013\,{\tiny[-0.018, -0.008]}$^{*}$ & -0.051\,{\tiny[-0.068, -0.034]}$^{*}$ \\
+\addlinespace
+\multicolumn{4}{l}{\emph{Uncertainty score at tuned rate (RM only) minus matched RM-only random}} \\
+In-dist. & -0.09\,{\tiny[-0.37, +0.19]} & -0.004\,{\tiny[-0.009, +0.001]} & -0.016\,{\tiny[-0.032, -0.000]}$^{*}$ \\
+High rate & +0.45\,{\tiny[+0.10, +0.84]}$^{*}$ & -0.014\,{\tiny[-0.022, -0.007]}$^{*}$ & -0.054\,{\tiny[-0.082, -0.029]}$^{*}$ \\
+Novel & -0.30\,{\tiny[-0.52, -0.10]}$^{*}$ & -0.000\,{\tiny[-0.001, -0.000]}$\equiv$ & -0.001\,{\tiny[-0.005, +0.001]}$\equiv$ \\
+Simult. & +0.49\,{\tiny[+0.09, +0.90]}$^{*}$ & -0.014\,{\tiny[-0.019, -0.010]}$^{*}$ & -0.061\,{\tiny[-0.079, -0.043]}$^{*}$ \\
+Hub & +0.23\,{\tiny[-0.13, +0.56]} & -0.012\,{\tiny[-0.019, -0.005]}$^{*}$ & -0.046\,{\tiny[-0.071, -0.022]}$^{*}$ \\
+Combined & +0.31\,{\tiny[-0.19, +0.81]} & -0.014\,{\tiny[-0.019, -0.008]}$^{*}$ & -0.053\,{\tiny[-0.073, -0.035]}$^{*}$ \\
+Worst & +0.76\,{\tiny[+0.25, +1.27]}$^{*}$ & -0.011\,{\tiny[-0.016, -0.006]}$^{*}$ & -0.043\,{\tiny[-0.062, -0.026]}$^{*}$ \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Mean paired difference over 30 seeds (first minus second) with 95\% bootstrap interval over seeds; intervals are not adjusted for multiplicity. $^{*}$: the interval excludes 0. $\equiv$: equivalent within the margin ($\pm0.25$ harm, $\pm0.005$ availability, $\pm0.02$ reward; two one-sided tests, Holm-adjusted over regimes, $p<0.05$). No mark: no detectable difference, and equivalence within the margin not shown.}
+\end{table}

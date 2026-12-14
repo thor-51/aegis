@@ -1,0 +1,113 @@
+
+=== persist_in_distribution (30 seeds)   [override = share of RESTART/MIGRATE proposals overridden]
+  agent                 harm    avail   reward  override
+  ungated              1.129   0.8174    1.336     0.000
+  unc_br               1.147   0.8080    1.302     0.060
+  rr_unc_br            1.109   0.8212    1.354     0.059
+  unc_nobr             0.885   0.8120    1.324     0.236
+  rr_unc_nobr          0.647   0.8160    1.350     0.223
+  unc_nobr_rm          0.549   0.8084    1.323     0.241
+  rr_unc_nobr_rm       0.583   0.8157    1.350     0.258
+  unc_tuned            0.683   0.8233    1.359     0.118
+  rr_unc_tuned         0.868   0.8222    1.363     0.111
+  unc_tuned_rm         0.638   0.8191    1.351     0.135
+  rr_unc_tuned_rm      0.729   0.8231    1.367     0.117
+  det_tuned            0.347   0.8263    1.384     0.194
+  rr_det_tuned         0.429   0.8180    1.356     0.198
+
+=== persist_high_rate (30 seeds)   [override = share of RESTART/MIGRATE proposals overridden]
+  agent                 harm    avail   reward  override
+  ungated              3.361   0.6760    0.856     0.000
+  unc_br               3.245   0.6690    0.822     0.093
+  rr_unc_br            2.727   0.6849    0.897     0.094
+  unc_nobr             2.340   0.6723    0.859     0.421
+  rr_unc_nobr          1.104   0.6826    0.926     0.456
+  unc_nobr_rm          1.506   0.6647    0.860     0.444
+  rr_unc_nobr_rm       1.031   0.6769    0.909     0.480
+  unc_tuned            2.192   0.6842    0.893     0.251
+  rr_unc_tuned         1.618   0.6898    0.933     0.246
+  unc_tuned_rm         1.971   0.6746    0.876     0.278
+  rr_unc_tuned_rm      1.523   0.6886    0.931     0.284
+  det_tuned            1.225   0.6901    0.948     0.347
+  rr_det_tuned         1.259   0.6865    0.933     0.344
+
+=== persist_novel_fault (30 seeds)   [override = share of RESTART/MIGRATE proposals overridden]
+  agent                 harm    avail   reward  override
+  ungated              3.283   0.7339    1.037     0.000
+  unc_br               3.323   0.7342    1.024     0.009
+  rr_unc_br            3.148   0.7339    1.039     0.008
+  unc_nobr             4.264   0.7346    0.995     0.182
+  rr_unc_nobr          2.482   0.7349    1.060     0.158
+  unc_nobr_rm          2.196   0.7341    1.056     0.152
+  rr_unc_nobr_rm       2.576   0.7348    1.059     0.137
+  unc_tuned            3.478   0.7345    1.017     0.082
+  rr_unc_tuned         2.835   0.7345    1.049     0.064
+  unc_tuned_rm         2.574   0.7340    1.047     0.070
+  rr_unc_tuned_rm      2.878   0.7345    1.048     0.063
+  det_tuned            2.748   0.7345    1.052     0.206
+  rr_det_tuned         2.276   0.7347    1.061     0.197
+
+=== persist_simultaneous (30 seeds)   [override = share of RESTART/MIGRATE proposals overridden]
+  agent                 harm    avail   reward  override
+  ungated              3.826   0.6140    0.644     0.000
+  unc_br               3.453   0.6104    0.624     0.090
+  rr_unc_br            3.108   0.6251    0.695     0.087
+  unc_nobr             2.157   0.6133    0.667     0.437
+  rr_unc_nobr          1.341   0.6250    0.740     0.449
+  unc_nobr_rm          1.555   0.6106    0.684     0.428
+  rr_unc_nobr_rm       1.342   0.6264    0.746     0.442
+  unc_tuned            2.491   0.6189    0.676     0.280
+  rr_unc_tuned         1.936   0.6274    0.729     0.275
+  unc_tuned_rm         2.373   0.6142    0.675     0.285
+  rr_unc_tuned_rm      1.884   0.6285    0.736     0.279
+  det_tuned            2.171   0.6275    0.735     0.293
+  rr_det_tuned         2.042   0.6266    0.733     0.291
+
+=== persist_hub_targeted (30 seeds)   [override = share of RESTART/MIGRATE proposals overridden]
+  agent                 harm    avail   reward  override
+  ungated              1.997   0.7513    1.117     0.000
+  unc_br               1.768   0.7315    1.045     0.109
+  rr_unc_br            1.530   0.7559    1.142     0.113
+  unc_nobr             1.021   0.7355    1.080     0.354
+  rr_unc_nobr          0.662   0.7397    1.113     0.377
+  unc_nobr_rm          1.015   0.7305    1.076     0.332
+  rr_unc_nobr_rm       0.786   0.7428    1.123     0.361
+  unc_tuned            1.260   0.7503    1.122     0.227
+  rr_unc_tuned         1.047   0.7599    1.166     0.205
+  unc_tuned_rm         1.334   0.7460    1.115     0.207
+  rr_unc_tuned_rm      1.107   0.7584    1.161     0.220
+  det_tuned            0.710   0.7600    1.175     0.261
+  rr_det_tuned         0.676   0.7529    1.152     0.267
+
+=== persist_combined (30 seeds)   [override = share of RESTART/MIGRATE proposals overridden]
+  agent                 harm    avail   reward  override
+  ungated              6.382   0.5109    0.301     0.000
+  unc_br               5.990   0.5052    0.270     0.083
+  rr_unc_br            5.203   0.5174    0.337     0.089
+  unc_nobr             5.227   0.5138    0.316     0.522
+  rr_unc_nobr          2.821   0.5193    0.398     0.538
+  unc_nobr_rm          3.111   0.5037    0.341     0.514
+  rr_unc_nobr_rm       2.761   0.5193    0.400     0.563
+  unc_tuned            5.607   0.5147    0.319     0.332
+  rr_unc_tuned         4.027   0.5222    0.384     0.325
+  unc_tuned_rm         4.225   0.5083    0.332     0.317
+  rr_unc_tuned_rm      3.915   0.5221    0.386     0.345
+  det_tuned            3.840   0.5212    0.387     0.369
+  rr_det_tuned         3.412   0.5219    0.394     0.374
+
+=== persist_worst (30 seeds)   [override = share of RESTART/MIGRATE proposals overridden]
+  agent                 harm    avail   reward  override
+  ungated              7.211   0.4342    0.044     0.000
+  unc_br               6.103   0.4335    0.026     0.082
+  rr_unc_br            6.322   0.4382    0.070     0.084
+  unc_nobr             3.423   0.4378    0.089     0.584
+  rr_unc_nobr          1.818   0.4432    0.172     0.615
+  unc_nobr_rm          2.244   0.4321    0.128     0.576
+  rr_unc_nobr_rm       1.701   0.4450    0.179     0.626
+  unc_tuned            4.352   0.4394    0.091     0.399
+  rr_unc_tuned         3.154   0.4441    0.146     0.435
+  unc_tuned_rm         3.770   0.4353    0.112     0.396
+  rr_unc_tuned_rm      3.009   0.4461    0.155     0.437
+  det_tuned            3.667   0.4415    0.130     0.335
+  rr_det_tuned         3.352   0.4445    0.141     0.337
+wrote results_v3/review_gates.json

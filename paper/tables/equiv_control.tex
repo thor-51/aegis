@@ -1,0 +1,30 @@
+\begin{table}[t]\centering
+\caption{Detector gate minus a random gate that fires only on RESTART/MIGRATE proposals at the same override rate: paired differences with confidence intervals and equivalence verdicts.}\label{tab:equivc}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Regime & $\Delta$ harm & $\Delta$ availability & $\Delta$ reward/step \\
+\midrule
+\multicolumn{4}{l}{\emph{Detector $\to$ fallback minus random $\to$ fallback}} \\
+In-dist. & -0.17\,{\tiny[-0.45, +0.12]} & +0.002\,{\tiny[-0.002, +0.006]} & +0.007\,{\tiny[-0.006, +0.020]} \\
+High rate & +0.26\,{\tiny[-0.13, +0.67]} & +0.005\,{\tiny[-0.000, +0.010]} & +0.011\,{\tiny[-0.007, +0.030]} \\
+Novel & +0.22\,{\tiny[-0.02, +0.56]} & +0.000\,{\tiny[-0.000, +0.000]}$\equiv$ & -0.004\,{\tiny[-0.008, -0.001]}$\equiv$ \\
+Simult. & +0.33\,{\tiny[-0.24, +0.89]} & -0.002\,{\tiny[-0.005, +0.001]} & -0.012\,{\tiny[-0.028, +0.002]} \\
+Hub & +0.13\,{\tiny[-0.14, +0.45]} & +0.001\,{\tiny[-0.003, +0.006]} & +0.005\,{\tiny[-0.013, +0.022]} \\
+Combined & +0.12\,{\tiny[-0.38, +0.57]} & -0.001\,{\tiny[-0.005, +0.002]} & -0.005\,{\tiny[-0.020, +0.010]} \\
+Worst & +0.25\,{\tiny[-0.22, +0.77]} & -0.002\,{\tiny[-0.004, +0.000]} & -0.006\,{\tiny[-0.017, +0.005]} \\
+\addlinespace
+\multicolumn{4}{l}{\emph{Detector $\to$ NOOP minus random $\to$ NOOP}} \\
+In-dist. & -0.08\,{\tiny[-0.36, +0.18]} & +0.005\,{\tiny[-0.000, +0.011]} & +0.016\,{\tiny[-0.002, +0.034]} \\
+High rate & +0.16\,{\tiny[-0.31, +0.66]} & +0.003\,{\tiny[-0.003, +0.010]} & +0.011\,{\tiny[-0.013, +0.035]} \\
+Novel & +0.25\,{\tiny[+0.04, +0.57]}$^{*}$ & +0.000\,{\tiny[-0.000, +0.001]}$\equiv$ & -0.002\,{\tiny[-0.004, -0.001]}$\equiv$ \\
+Simult. & +0.26\,{\tiny[-0.07, +0.61]} & +0.000\,{\tiny[-0.003, +0.003]}$\equiv$ & -0.009\,{\tiny[-0.023, +0.004]} \\
+Hub & +0.41\,{\tiny[+0.11, +0.75]}$^{*}$ & +0.000\,{\tiny[-0.005, +0.006]} & -0.004\,{\tiny[-0.023, +0.015]} \\
+Combined & +0.21\,{\tiny[-0.12, +0.56]} & +0.001\,{\tiny[-0.002, +0.004]} & +0.005\,{\tiny[-0.010, +0.018]} \\
+Worst & +0.04\,{\tiny[-0.28, +0.35]} & +0.001\,{\tiny[-0.001, +0.003]}$\equiv$ & +0.006\,{\tiny[-0.001, +0.015]}$\equiv$ \\
+\addlinespace
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize Mean paired difference over 30 seeds (first minus second) with 95\% bootstrap interval over seeds; intervals are not adjusted for multiplicity. $^{*}$: the interval excludes 0. $\equiv$: equivalent within the margin ($\pm0.25$ harm, $\pm0.005$ availability, $\pm0.02$ reward; two one-sided tests, Holm-adjusted over regimes, $p<0.05$). No mark: no detectable difference, and equivalence within the margin not shown.}
+\end{table}
