@@ -196,15 +196,15 @@ def main():
     ap.add_argument("--train-seeds", type=int, nargs="+", default=[0]); ap.add_argument("--episodes", type=int, default=2)
     ap.add_argument("--steps", type=int, default=120); ap.add_argument("--step-seconds", type=float, default=4.0)
     ap.add_argument("--fault-p", type=float, default=0.05); ap.add_argument("--out", default="results_live/live.json")
-    ap.add_argument("--agents", nargs="*"); ap.add_argument("--tau", type=int, nargs=2, default=None); ap.add_argument("--no-calibrate", action="store_true"); ap.add_argument("--det-episodes", type=int, default=150)
+    ap.add_argument("--agents", nargs="*"); ap.add_argument("--tau", type=int, nargs=2, default=None); ap.add_argument("--eps", type=int, nargs="*", default=None, help="run only these episode indices (default 0..episodes-1)"); ap.add_argument("--merge", action="store_true", help="append to the existing --out file instead of starting a new one"); ap.add_argument("--no-calibrate", action="store_true"); ap.add_argument("--det-episodes", type=int, default=150)
     a = ap.parse_args()
     n, g = get_graph("online_boutique"); top = ServiceTopology(n, np.random.default_rng(0), graph=g)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    res = []
+    res = json.load(open(a.out)) if (a.merge and Path(a.out).exists()) else []
     for ts in a.train_seeds:
         agents = build_agents(a.models, ts, top, a.tag, a.det_episodes, True, a.tau)
         for name in (a.agents or list(agents)):
-            for ep in range(a.episodes):
+            for ep in (a.eps if a.eps is not None else range(a.episodes)):
                 be = FakeBackend(ep) if a.backend == "fake" else KubeBackend()
                 if hasattr(be, "calibrate"): be.calibrate = not a.no_calibrate
                 try:
