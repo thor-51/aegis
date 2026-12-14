@@ -429,5 +429,46 @@
   "agent": "always_fallback",
   "train_seed": 0,
   "episode": 5
+ },
+ {
+  "availability": 0.9313131313131312,
+  "outage_share": 0.3333333333333333,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 23.0,
+  "override_rate": 0.0,
+  "action_counts": {
+   "NOOP": 56,
+   "SCALE_UP": 11,
+   "SCALE_DOWN": 0,
+   "RESTART": 23,
+   "MIGRATE": 0
+  },
+  "proposed_rm": 0,
+  "faults": [
+   [
+    29,
+    9,
+    "crash_loop"
+   ],
+   [
+    77,
+    6,
+    "crash_loop"
+   ],
+   [
+    79,
+    5,
+    "latency_spike"
+   ],
+   [
+    84,
+    7,
+    "latency_spike"
+   ]
+  ],
+  "agent": "always_fallback",
+  "train_seed": 0,
+  "episode": 2
  }
 ]
