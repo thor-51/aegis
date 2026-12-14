@@ -1,6 +1,6 @@
-"""Summarise results_live/live.json: mean +- std over episodes per agent (episodes are few; descriptive only)."""
+"""Summarise one or more result files (python scripts/live_aggregate.py a.json b.json): mean +- std over episodes per agent (episodes are few; descriptive only)."""
 import json, sys, collections, numpy as np
-rows = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "results_live/live.json"))
+rows = [r for f in (sys.argv[1:] or ["results_live/live.json"]) for r in json.load(open(f))]
 by = collections.defaultdict(list)
 for r in rows: by[r["agent"]].append(r)
 print(f"{'agent':16s} n  avail            outage           bad_actions   harm          rm_actions  proposed_rm  override")

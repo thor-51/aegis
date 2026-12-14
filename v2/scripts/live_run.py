@@ -87,10 +87,11 @@ class KubeBackend:
                     cpu[i] = max(cpu[i], min(1.0, float(p[1].rstrip("m")) / 200.0)); mem[i] = max(mem[i], min(1.0, float(p[2].rstrip("Mi")) / 256.0))
         return cpu, mem
     def baseline(self):
-        for _try in range(4):   # single probes can flake (redis-cart's TCP check especially): require 4 failures in a row
+        t_w = time.time()   # after the previous episode's faults and restarts, pods can take a few minutes to recover (a JVM service ~1 min): wait for them
+        while True:
             ms0, fail0 = self._probe_all()
-            if not fail0.any(): break
-            time.sleep(3)
+            if not fail0.any() or time.time() - t_w > 300: break
+            time.sleep(5)
         if fail0.any():   # refuse to run against a cluster whose probes already fail (wrong context, missing probe pod, pods not ready)
             raise RuntimeError("probes failing before the run: " + ", ".join(NAMES[i] for i in np.where(fail0 > 0)[0]) + ". Check `kubectl config current-context`, `kubectl get pods`, and live/install_probe.sh.")
         runs = [self._probe_all()[0] for _ in range(8)]; self.base = np.median(np.stack(runs), 0)
@@ -206,8 +207,10 @@ def main():
             for ep in range(a.episodes):
                 be = FakeBackend(ep) if a.backend == "fake" else KubeBackend()
                 if hasattr(be, "calibrate"): be.calibrate = not a.no_calibrate
-                be.baseline()
-                try: m = run_episode(agents[name](), top, be, schedule(ep, a.steps, a.fault_p), a.steps, a.step_seconds if a.backend == "kube" else 0.0)
+                try:
+                    be.baseline(); m = run_episode(agents[name](), top, be, schedule(ep, a.steps, a.fault_p), a.steps, a.step_seconds if a.backend == "kube" else 0.0)
+                except Exception as e:   # an overnight run must survive a transient kubectl failure: log it and move on (the episode is simply missing)
+                    print(f"EPISODE FAILED agent={name} seed={ts} ep={ep}: {e!r}", flush=True); be.cleanup(); time.sleep(30); continue
                 finally: be.cleanup()
                 m.update(agent=name, train_seed=ts, episode=ep); res.append(m); print(json.dumps(m)); sys.stdout.flush()
                 json.dump(res, open(a.out, "w"), indent=1)
