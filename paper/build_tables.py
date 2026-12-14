@@ -128,9 +128,9 @@ for blk in re.finditer(r"^(cm\d)\s+\((.*?)\)\n  agent.*?\n((?:  \w+.*\n)+)", txt
     lad[blk.group(1)] = (blk.group(2), rr)
 rows = []
 for k, (par, rr) in lad.items():
-    best = max((v[3], a) for a, v in rr.items() if a != "always_noop"); n = rr["always_noop"]
+    best = max((v[3], a) for a, v in rr.items() if a not in ("always_noop", "cascade_shield", "always_fallback")); n = rr["always_noop"]
     rows.append(f"{k} & {par.replace('_','\\_').replace('=',' = ')} & {n[1]:.3f} & {n[3]:.3f} & {NAME.get(best[1], best[1])} & {rr[best[1]][1]:.3f} & {best[0]:.3f} \\\\")
-wr("ladder.tex", tab("Stress ladder on the legacy simulator (10 training seeds): at no rung does any learned agent beat do-nothing on reward.", "tab:ladder", "Rung & Fault parameters & Noop avail. & Noop reward & Best learned & Avail. & Reward", rows, 6, "\\scriptsize"))
+wr("ladder.tex", tab("Stress ladder on the legacy simulator (10 training seeds): at no rung does any learned agent beat do-nothing on reward. Best learned is the learned agent (DQN, PPO, PPO-Lagrangian or ungated ensemble) with the highest reward; the cascade shield and the always-fallback agent are not learned agents and are excluded.", "tab:ladder", "Rung & Fault parameters & Noop avail. & Noop reward & Best learned & Avail. & Reward", rows, 6, "\\scriptsize"))
 json.dump({k: v[1] for k, v in lad.items()}, open(OUT / "ladder.json", "w"))
 # ---- figure
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
