@@ -670,5 +670,41 @@
   "agent": "cascade_shield",
   "train_seed": 0,
   "episode": 5
+ },
+ {
+  "availability": 0.9656565656565654,
+  "outage_share": 0.3333333333333333,
+  "bad_actions": 0.0,
+  "harm": 0.0,
+  "rm_actions": 2.0,
+  "override_rate": 0.0,
+  "action_counts": {
+   "NOOP": 88,
+   "SCALE_UP": 0,
+   "SCALE_DOWN": 0,
+   "RESTART": 2,
+   "MIGRATE": 0
+  },
+  "proposed_rm": 0,
+  "faults": [
+   [
+    30,
+    8,
+    "latency_spike"
+   ],
+   [
+    53,
+    9,
+    "cpu_spike"
+   ],
+   [
+    67,
+    6,
+    "crash_loop"
+   ]
+  ],
+  "agent": "cascade_shield",
+  "train_seed": 0,
+  "episode": 4
  }
 ]
