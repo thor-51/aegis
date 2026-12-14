@@ -422,3 +422,6 @@ this: 0.250 vs 0.316 for the same policy ungated (see "Phase 4 results"
 above) — a real, if modest and not-yet-stress-tested, improvement on
 exactly this number. Phase 6's OOD suite and Phase 9's 10-seed evaluation
 confirm that this holds up across all 7 regimes ($p \le 0.0004$).
+
+### Live-cluster pilot (`v2/live/`, `v2/results_live/`)
+Agents were run on a kind cluster with Online Boutique and Chaos Mesh faults (CPU stress, 300 ms delay, pod failure), six episodes of 90 steps per agent, one trained policy (training seed 0), identical fault schedules across agents. A policy trained in the default simulator never proposed restarts on the cluster, so the ensemble was trained in a cluster-matched simulator variant (`--suite live`, off by default; restart downtime matched to the cluster on average). RESTART and MIGRATE delete the pod. Result: all acting agents are 0.03 to 0.05 above do-nothing in mean availability, the spread between agents that took identical actions is as large (0.063), no restart met the bad-action predicate, and the gates never overrode anything. See `v2/results_live/live_base.json` and `live_policy.json`, and `v2/live/README.md` for the runbook.
