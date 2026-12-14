@@ -87,10 +87,13 @@ class KubeBackend:
                     cpu[i] = max(cpu[i], min(1.0, float(p[1].rstrip("m")) / 200.0)); mem[i] = max(mem[i], min(1.0, float(p[2].rstrip("Mi")) / 256.0))
         return cpu, mem
     def baseline(self):
-        t_w = time.time()   # after the previous episode's faults and restarts, pods can take a few minutes to recover (a JVM service ~1 min): wait for them
+        healed = False; t_w = time.time()   # after the previous episode's faults and restarts, pods can take a few minutes to recover (a JVM service ~1 min): wait for them
         while True:
             ms0, fail0 = self._probe_all()
             if not fail0.any() or time.time() - t_w > 300: break
+            if not healed and time.time() - t_w > 120:   # a pod stuck in CrashLoopBackOff backs off for minutes: recreate it once
+                for i in np.where(fail0 > 0)[0]: sh(["kubectl", "-n", self.ns, "delete", "pod", "-l", f"app={NAMES[i]}", "--wait=false"], 30)
+                print("preflight: recreated failing pods:", [NAMES[i] for i in np.where(fail0 > 0)[0]], flush=True); healed = True
             time.sleep(5)
         if fail0.any():   # refuse to run against a cluster whose probes already fail (wrong context, missing probe pod, pods not ready)
             raise RuntimeError("probes failing before the run: " + ", ".join(NAMES[i] for i in np.where(fail0 > 0)[0]) + ". Check `kubectl config current-context`, `kubectl get pods`, and live/install_probe.sh.")
